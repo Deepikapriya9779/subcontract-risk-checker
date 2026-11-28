@@ -116,4 +116,4 @@ def test_main_runs_three_times_and_reports_stability(tmp_path, capsys, fake_repl
 
 def test_main_without_key_fails_cleanly(tmp_path, capsys):
     assert ev.main([], output_dir=tmp_path) == 2
-    assert "ANTHROPIC_API_KEY is not set" in capsys.readouterr().err
+    assert "neither RISK_CHECKER_API_KEY nor ANTHROPIC_API_KEY is set" in capsys.readouterr().err

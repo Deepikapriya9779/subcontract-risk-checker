@@ -3,7 +3,8 @@
     python -m src.evaluate            # one run
     python -m src.evaluate --runs 3   # three full runs + which findings were stable
 
-This calls the real Claude API (one call per run) and needs ANTHROPIC_API_KEY.
+This calls the real Claude API (one call per run) and needs RISK_CHECKER_API_KEY
+(or, if that is not set, ANTHROPIC_API_KEY).
 Unit tests never call it; they pass a fake client to `main`.
 
 Scores, against data/answer_key.json:

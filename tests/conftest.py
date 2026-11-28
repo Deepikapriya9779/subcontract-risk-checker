@@ -12,6 +12,7 @@ FIXTURES = Path(__file__).resolve().parent / "fixtures"
 @pytest.fixture(autouse=True)
 def no_real_api(monkeypatch):
     """Remove the API key and make the real client impossible to build."""
+    monkeypatch.delenv("RISK_CHECKER_API_KEY", raising=False)
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
     monkeypatch.delenv("CLAUDE_MODEL", raising=False)
     try:

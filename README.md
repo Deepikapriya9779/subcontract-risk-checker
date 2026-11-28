@@ -69,7 +69,7 @@ pytest -v
 Run the real evaluation (calls the Claude API once per run):
 
 ```bash
-export ANTHROPIC_API_KEY=...          # never commit it; .env files are git-ignored
+export RISK_CHECKER_API_KEY=...       # or ANTHROPIC_API_KEY; never commit it; .env files are git-ignored
 export CLAUDE_MODEL=claude-sonnet-5-5 # optional, this is the default
 python -m src.evaluate --runs 3
 ```

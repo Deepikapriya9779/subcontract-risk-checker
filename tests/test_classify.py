@@ -90,5 +90,29 @@ def test_refusal_and_truncation_raise(clauses, rules, fake_reply_text):
 
 
 def test_missing_key_gives_clear_error_without_calling_api(clauses, rules):
-    with pytest.raises(cl.ClassifyError, match="ANTHROPIC_API_KEY is not set"):
+    with pytest.raises(cl.ClassifyError, match="neither RISK_CHECKER_API_KEY nor ANTHROPIC_API_KEY is set"):
         cl.classify(clauses, rules)
+
+
+def test_risk_checker_key_is_read_first(monkeypatch):
+    monkeypatch.setenv("RISK_CHECKER_API_KEY", "rc-key")
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "anthropic-key")
+    assert cl.get_api_key() == "rc-key"
+
+
+def test_falls_back_to_anthropic_key(monkeypatch):
+    monkeypatch.setenv("RISK_CHECKER_API_KEY", "  ")
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "anthropic-key")
+    assert cl.get_api_key() == "anthropic-key"
+
+
+def test_key_is_passed_to_client_but_never_printed(monkeypatch, capsys):
+    import anthropic
+
+    seen = {}
+    monkeypatch.setattr(anthropic, "Anthropic", lambda api_key: seen.setdefault("key", api_key))
+    monkeypatch.setenv("RISK_CHECKER_API_KEY", "secret-rc-key")
+    cl.make_client()
+    assert seen["key"] == "secret-rc-key"
+    out = capsys.readouterr()
+    assert "secret-rc-key" not in out.out + out.err

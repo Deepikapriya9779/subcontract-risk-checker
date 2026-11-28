@@ -11,8 +11,9 @@ not sent: severity must come from rules.yaml, and the notes mention the sample
 contract's section numbers, which would leak the answer key.
 
 Settings (environment variables):
-  ANTHROPIC_API_KEY  the API key (required; never printed)
-  CLAUDE_MODEL       model name, default claude-sonnet-5-5
+  RISK_CHECKER_API_KEY  the API key; read first (never printed)
+  ANTHROPIC_API_KEY     used when RISK_CHECKER_API_KEY is not set (never printed)
+  CLAUDE_MODEL          model name, default claude-sonnet-5-5
 """
 
 from __future__ import annotations
@@ -25,6 +26,7 @@ from pathlib import Path
 import yaml
 
 DEFAULT_MODEL = "claude-sonnet-5-5"
+API_KEY_ENV_VARS = ("RISK_CHECKER_API_KEY", "ANTHROPIC_API_KEY")  # first one set wins
 MAX_TOKENS = 16000
 CONFIDENCE_LEVELS = ["high", "medium", "low"]
 RULE_FIELDS_FOR_AI = ("id", "name", "plain_meaning", "why_it_hurts_the_sub", "signals")
@@ -110,11 +112,21 @@ def build_user_message(clauses: list[dict], rules: list[dict]) -> str:
     )
 
 
+def get_api_key() -> str:
+    """Return the API key from the first variable in API_KEY_ENV_VARS that is set.
+
+    The key itself is never printed or put in an error message.
+    """
+    for name in API_KEY_ENV_VARS:
+        key = os.environ.get(name, "").strip()
+        if key:
+            return key
+    raise ClassifyError("No API key: neither RISK_CHECKER_API_KEY nor ANTHROPIC_API_KEY is set.")
+
+
 def make_client():
     """Create the real API client. Raises ClassifyError if no key is set."""
-    key = os.environ.get("ANTHROPIC_API_KEY")
-    if not key:
-        raise ClassifyError("ANTHROPIC_API_KEY is not set.")
+    key = get_api_key()
     import anthropic  # imported here so unit tests never need it
 
     return anthropic.Anthropic(api_key=key)
