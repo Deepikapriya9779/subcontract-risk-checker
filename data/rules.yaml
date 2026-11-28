@@ -22,12 +22,13 @@
 #   default_severity      high / medium / low (before looking at the details)
 #   signals               words and phrases that usually show up in this clause
 #   fair_alternative      suggested fallback wording to propose instead
-#   source_url            one public source to check the rule against, or null
+#   source_url            a Nevada statute on www.leg.state.nv.us/NRS/, or null
 #                         when no Nevada statute was found (see "basis" in notes).
-#                         Only sources that govern private construction
-#                         contracts in Nevada are cited.
+#                         Nothing else (explainers, bills, articles, federal
+#                         rules) is ever a source; those appear in notes only,
+#                         labelled "lead only, not a source of law".
 #   source_scope          optional label limiting what the source applies to
-#   additional_sources    optional extra public sources (also unverified)
+#   additional_sources    optional extra Nevada statutes (same rule as source_url)
 #   source_verified       always false until the project owner checks it
 #   notes                 limits, doubts and things to double-check
 
@@ -63,7 +64,6 @@ rules:
     source_url: "https://www.leg.state.nv.us/NRS/NRS-624.html#NRS624Sec628"
     additional_sources:
       - "https://www.leg.state.nv.us/NRS/NRS-624.html#NRS624Sec624"
-      - "https://bradley.com/insights/publications/2022/10/nevada-supreme-court-holds-that-pay-if-paid-provisions-require-a-case-by-case-analysis"
     source_verified: false
     notes: >-
       "Pay-when-paid" usually only sets the timing; "pay-if-paid" makes owner
@@ -71,9 +71,11 @@ rules:
       624.628 appears to make void a provision that requires a lower-tiered
       subcontractor to waive, or that limits, rights under NRS 624.624 to
       624.630 (Nevada's prompt-payment sections). A 2022 law-firm explainer
-      (Bradley) says the Nevada Supreme Court treats pay-if-paid clauses case by
-      case and finds them unenforceable where they limit prompt-payment rights.
-      I did not read the court opinions. Whether a given clause is void depends
+      (lead only, not a source of law:
+      https://bradley.com/insights/publications/2022/10/nevada-supreme-court-holds-that-pay-if-paid-provisions-require-a-case-by-case-analysis)
+      says the Nevada Supreme Court treats pay-if-paid clauses case by case and
+      finds them unenforceable where they limit prompt-payment rights. I did
+      not read the court opinions. Whether a given clause is void depends
       on its exact wording and the contract date (one explainer says older,
       pre-2003 contracts were treated differently). Not checked: how the rule
       applies to public works under NRS chapter 338.
@@ -109,11 +111,11 @@ rules:
     source_url: "https://www.leg.state.nv.us/NRS/NRS-624.html#NRS624Sec624"
     additional_sources:
       - "https://www.leg.state.nv.us/NRS/NRS-624.html#NRS624Sec609"
-      - "https://archive.leg.state.nv.us/Session/78th2015/Bills/SB/SB254_EN.pdf"
     source_verified: false
     notes: >-
-      A 2015 Nevada bill (SB 254) is described in its digest as lowering the
-      retention cap on private projects from 10 percent to 5 percent, and mirror
+      A 2015 Nevada bill, SB 254 (lead only, not a source of law:
+      https://archive.leg.state.nv.us/Session/78th2015/Bills/SB/SB254_EN.pdf),
+      is described in its digest as lowering the retention cap on private projects from 10 percent to 5 percent, and mirror
       text of NRS 624.624 shows a 5 percent limit on retention a higher-tiered
       contractor withholds from a lower-tiered subcontractor. I did NOT confirm
       the exact rules on WHEN retention must be released; one commercial guide

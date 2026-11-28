@@ -36,6 +36,8 @@ RESIDENTIAL_ONLY_LABEL = "applies to residential construction only; sample proje
 RULES_WITHOUT_SOURCE = {"short_claim_notice", "change_order_only_signed", "termination_for_convenience"}
 # Federal acquisition rules govern federal contracts only, not private Nevada subcontracts.
 DISALLOWED_SOURCE_HOSTS = ("acquisition.gov", "ecfr.gov")
+STATUTE_URL_PREFIX = "https://www.leg.state.nv.us/NRS/"
+LEAD_LABEL = "lead only, not a source of law"
 EXPECTED_FLAG = 8
 EXPECTED_NO_FLAG = 4
 REQUIRED_KEY_FIELDS = {"section", "page", "quote", "rule_id", "expected_severity", "should_flag"}
@@ -106,6 +108,28 @@ def test_source_url_present_or_null_with_basis(rules):
             assert isinstance(url, str) and url.startswith("https://"), rule["id"]
         for extra in rule.get("additional_sources", []):
             assert extra.startswith("https://"), rule["id"]
+
+
+def test_source_url_is_nevada_statute_or_null(rules):
+    for rule in rules:
+        url = rule["source_url"]
+        assert url is None or (
+            isinstance(url, str) and url.startswith(STATUTE_URL_PREFIX)
+        ), f"{rule['id']}: source_url must be a leg.state.nv.us statute or null, got {url!r}"
+        for extra in rule.get("additional_sources", []):
+            assert extra.startswith(STATUTE_URL_PREFIX), (
+                f"{rule['id']}: additional source must be a leg.state.nv.us statute, got {extra!r}"
+            )
+
+
+def test_non_statute_links_in_notes_are_labelled_leads(rules):
+    for rule in rules:
+        links = re.findall(r"https?://\S+", rule["notes"])
+        for link in links:
+            if not link.startswith(STATUTE_URL_PREFIX):
+                assert LEAD_LABEL in rule["notes"], f"{rule['id']}: unlabelled link {link}"
+        non_statute = [l for l in links if not l.startswith(STATUTE_URL_PREFIX)]
+        assert rule["notes"].count(LEAD_LABEL) >= len(non_statute), rule["id"]
 
 
 def test_rules_without_nevada_statute_have_null_source(rules):

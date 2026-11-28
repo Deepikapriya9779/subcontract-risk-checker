@@ -72,8 +72,10 @@ pytest -v
 
 Each rule cites one public source (and sometimes extra ones). Nevada sources
 are preferred: Nevada Revised Statutes (NRS) chapter 624 (contractors) and
-chapter 108 (liens) on leg.state.nv.us. Only sources that govern private
-construction contracts in Nevada are cited. Where no Nevada statute was found,
+chapter 108 (liens) on leg.state.nv.us. `source_url` only ever points to a
+Nevada statute on leg.state.nv.us, or is `null`. Explainers, bills and
+articles are never sources; where useful they appear in `notes`, labelled
+"lead only, not a source of law". Where no Nevada statute was found,
 `source_url` is `null` and the notes say
 "basis: general industry practice; no Nevada statute found". The indemnity
 rule cites NRS 40.693 with the label "applies to residential construction
