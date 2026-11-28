@@ -5,32 +5,33 @@
 #
 # IMPORTANT
 # - This is not legal advice. Rules are starting points for a human review.
-# - Every source below is marked source_verified: false. The project owner
-#   checks each one against the actual source before it is trusted.
-# - The official Nevada Legislature site (leg.state.nv.us) could not be reached
-#   while this file was written. Section numbers and summaries in "notes" come
-#   from public mirrors of the statutes (law.justia.com) and from public
-#   explainers seen in search results, not from reading the official page.
-#   The "#NRS624Sec628"-style anchors follow the usual pattern on that site
-#   but were not clicked through.
+# - Every rule stays source_verified: false until the project owner's final
+#   sign-off. The project owner has read the cited statutes on the official
+#   leg.state.nv.us pages; what those statutes do and do not support is
+#   summarised in each rule's verified_notes field.
 #
 # Fields
-#   id                    short stable identifier used by the answer key
-#   name                  human-readable name
-#   plain_meaning         one sentence a non-lawyer can understand
-#   why_it_hurts_the_sub  the practical harm to the subcontractor
-#   default_severity      high / medium / low (before looking at the details)
-#   signals               words and phrases that usually show up in this clause
-#   fair_alternative      suggested fallback wording to propose instead
-#   source_url            a Nevada statute on www.leg.state.nv.us/NRS/, or null
-#                         when no Nevada statute was found (see "basis" in notes).
-#                         Nothing else (explainers, bills, articles, federal
-#                         rules) is ever a source; those appear in notes only,
-#                         labelled "lead only, not a source of law".
-#   source_scope          optional label limiting what the source applies to
-#   additional_sources    optional extra Nevada statutes (same rule as source_url)
-#   source_verified       always false until the project owner checks it
-#   notes                 limits, doubts and things to double-check
+#   id                      short stable identifier used by the answer key
+#   name                    human-readable name
+#   plain_meaning           one sentence a non-lawyer can understand
+#   why_it_hurts_the_sub    the practical harm to the subcontractor
+#   default_severity        high / medium / low (before looking at the details)
+#   signals                 words and phrases that usually show up in this clause
+#   fair_alternative        suggested fallback wording to propose instead
+#   fair_alternative_basis  which parts of fair_alternative rest on a statute and
+#                           which are a fairness ask / industry practice
+#   source_url              a Nevada statute on www.leg.state.nv.us/NRS/, or null
+#                           when no Nevada statute was found (see "basis" in notes).
+#                           Nothing else (explainers, bills, articles, federal
+#                           rules) is ever a source; those appear in notes only,
+#                           labelled "lead only, not a source of law".
+#   source_citation         the exact section/subsection cited, or null
+#   source_scope            optional label limiting what the source applies to
+#   additional_sources      optional extra Nevada statutes (same rule as source_url)
+#   source_verified         false until the project owner's final sign-off
+#   verified_notes          what the statute does and does not support, from
+#                           the project owner's reading of the official page
+#   notes                   limits, doubts and things to double-check
 
 rules:
 
@@ -61,24 +62,33 @@ rules:
       payment date in this Subcontract or (b) ten (10) days after Contractor
       receives payment from Owner for that work. Contractor's obligation to pay
       is not conditioned on Contractor receiving payment from Owner.
+    fair_alternative_basis: >-
+      Removing the payment condition rests on NRS 624.628(3)(a)-(b), as far as
+      a court finds the clause limits prompt-payment rights. The specific
+      payment timing in (a) and (b) is a negotiating ask; the statutory timing
+      in NRS 624.624 was not re-checked for this wording.
     source_url: "https://www.leg.state.nv.us/NRS/NRS-624.html#NRS624Sec628"
+    source_citation: "NRS 624.628(3)(a)-(b)"
     additional_sources:
       - "https://www.leg.state.nv.us/NRS/NRS-624.html#NRS624Sec624"
     source_verified: false
+    verified_notes: >-
+      Supports: NRS 624.628(3)(a)-(b) make void and unenforceable agreement
+      provisions that waive or limit a lower-tiered subcontractor's rights
+      under Nevada's prompt-payment sections (NRS 624.624 to 624.630). Does
+      not support: the statute does not name "pay-if-paid" or "pay-when-paid",
+      so it does not by itself declare every such clause void.
     notes: >-
-      "Pay-when-paid" usually only sets the timing; "pay-if-paid" makes owner
-      payment a condition, which is worse for the sub. Mirror text of NRS
-      624.628 appears to make void a provision that requires a lower-tiered
-      subcontractor to waive, or that limits, rights under NRS 624.624 to
-      624.630 (Nevada's prompt-payment sections). A 2022 law-firm explainer
-      (lead only, not a source of law:
+      The statute does not name pay-if-paid; courts decide whether a given
+      clause limits prompt-payment rights, so the checker should flag the
+      clause and explain the risk rather than call it void. "Pay-when-paid"
+      usually only sets the timing; "pay-if-paid" makes owner payment a
+      condition, which is worse for the sub. A 2022 law-firm explainer (lead
+      only, not a source of law:
       https://bradley.com/insights/publications/2022/10/nevada-supreme-court-holds-that-pay-if-paid-provisions-require-a-case-by-case-analysis)
-      says the Nevada Supreme Court treats pay-if-paid clauses case by case and
-      finds them unenforceable where they limit prompt-payment rights. I did
-      not read the court opinions. Whether a given clause is void depends
-      on its exact wording and the contract date (one explainer says older,
-      pre-2003 contracts were treated differently). Not checked: how the rule
-      applies to public works under NRS chapter 338.
+      says the Nevada Supreme Court decides these clauses case by case. The
+      court opinions were not read. Not checked: public works under NRS
+      chapter 338.
 
   - id: retainage
     name: Excessive or long-held retainage
@@ -108,21 +118,28 @@ rules:
       and in any event within thirty (30) days after the Subcontract Work is
       complete and accepted, without waiting for completion of the entire
       Project.
+    fair_alternative_basis: >-
+      The 5 percent cap rests on NRS 624.624(2)(a)(1) and 624.624(5). The
+      30-day release after the sub's own work is accepted is industry practice
+      and a fairness ask; no statute found.
     source_url: "https://www.leg.state.nv.us/NRS/NRS-624.html#NRS624Sec624"
-    additional_sources:
-      - "https://www.leg.state.nv.us/NRS/NRS-624.html#NRS624Sec609"
+    source_citation: "NRS 624.624(2)(a)(1); NRS 624.624(5)"
     source_verified: false
+    verified_notes: >-
+      Supports: NRS 624.624(2)(a)(1) and 624.624(5) cap the retention a
+      higher-tiered contractor may withhold from a lower-tiered subcontractor
+      at 5 percent, so the sample's 10 percent exceeds the cap. Does not
+      support: the "held too long" half of this rule; no statute found, this
+      is industry practice. NRS 624.609 was removed as a source because it
+      covers owner-to-prime-contractor payments, not contractor-to-sub.
     notes: >-
-      A 2015 Nevada bill, SB 254 (lead only, not a source of law:
+      Held too long: no statute found; industry practice. The checker may flag
+      long holds (for example "until completion of the entire Project") as a
+      business risk but must not say the law forbids them. A 2015 Nevada bill,
+      SB 254 (lead only, not a source of law:
       https://archive.leg.state.nv.us/Session/78th2015/Bills/SB/SB254_EN.pdf),
-      is described in its digest as lowering the retention cap on private projects from 10 percent to 5 percent, and mirror
-      text of NRS 624.624 shows a 5 percent limit on retention a higher-tiered
-      contractor withholds from a lower-tiered subcontractor. I did NOT confirm
-      the exact rules on WHEN retention must be released; one commercial guide
-      mentions 30 days after completion but I treat that as unverified. Public
-      works (NRS chapter 338) have separate retainage rules. The 30-day release
-      in the fair_alternative is a negotiating suggestion, not a statement of
-      the law.
+      is the history behind the 5 percent cap. Public works (NRS chapter 338)
+      have separate retainage rules and are not covered here.
 
   - id: broad_form_indemnity
     name: Broad-form indemnity
@@ -151,24 +168,35 @@ rules:
       only to the extent caused by the negligent acts or omissions of
       Subcontractor or anyone working for Subcontractor. Subcontractor has no
       duty to indemnify any party for that party's own negligence.
+    fair_alternative_basis: >-
+      Fairness ask; no statute found for commercial projects. This includes the
+      bodily injury and property damage wording: it is a fairness ask, not
+      something NRS 40.693 requires. NRS 40.693 is not the legal basis for this
+      wording.
     source_url: "https://www.leg.state.nv.us/NRS/NRS-040.html#NRS040Sec693"
+    source_citation: "NRS 40.693"
     source_scope: "applies to residential construction only; sample project is commercial"
     source_verified: false
+    verified_notes: >-
+      Supports: NRS 40.693 limits indemnity and defense provisions imposed on
+      subcontractors, but only for residential construction AND only for
+      constructional-defect claims under NRS 40.600 to 40.695. Does not
+      support: anything about commercial projects, or about bodily injury or
+      other non-defect claims. It does not decide the commercial sample clause
+      (section 13.1).
     notes: >-
-      SOURCE LIMIT: NRS 40.693 applies to residential construction only; the
-      sample project is commercial, so this statute does not decide the sample
-      clause. Mirror text of NRS 40.693 appears to limit indemnity and defense
-      duties that a "controlling party" can impose on subcontractors in
-      residential construction contracts entered into on or after February 24,
-      2015. COMMERCIAL POSITION UNCONFIRMED: I found no Nevada statute on
-      indemnity in commercial construction subcontracts. A 2013 law-firm
-      article (lead only, not a source of law:
+      SOURCE LIMIT: NRS 40.693 applies to residential construction only, and
+      only to constructional-defect claims under NRS 40.600 to 40.695; the
+      sample project is commercial. COMMERCIAL POSITION UNCONFIRMED: no Nevada
+      statute on indemnity in commercial construction subcontracts was found.
+      A 2013 law-firm article (lead only, not a source of law:
       https://www.jdsupra.com/legalnews/under-construction-june-2013-nevada-i-48227/)
       described Nevada case law requiring an indemnity clause to mention the
       indemnitee's own negligence expressly before it covers that negligence.
-      That article predates 2015 and I did not read the cases. The commercial
-      position must be checked by a person before this rule is relied on for
-      commercial projects.
+      The cases were not read. The commercial position must be checked by a
+      person before this rule is relied on for commercial projects. Until
+      then the checker should flag the sample clause as a business risk
+      without citing a statute that voids it.
 
   - id: no_damages_for_delay
     name: No damages for delay
@@ -190,26 +218,38 @@ rules:
       - "acceleration"
       - "money damages for delay"
     fair_alternative: >-
-      If Subcontractor is delayed, disrupted or accelerated by causes beyond its
-      control and not its fault, including acts or omissions of Contractor,
-      Owner or other trades, Subcontractor is entitled to an extension of time
-      and to an adjustment of the Subcontract Price for its reasonable
-      additional costs, to the extent Contractor recovers or could recover such
-      costs from Owner or the cause was Contractor's responsibility.
+      If Subcontractor is delayed, disrupted, accelerated or otherwise impacted
+      by any cause for which Subcontractor is not responsible, including acts
+      or omissions of Contractor, Owner, other trades or their suppliers,
+      Subcontractor is entitled to an extension of time and an equitable
+      adjustment of the Subcontract Price for its reasonable additional costs.
+      Nothing in this Subcontract waives Subcontractor's claims for damages or
+      an extension of time for such a delay.
+    fair_alternative_basis: >-
+      NRS 624.628(3)(c) voids waivers of claims for delay the sub is not
+      responsible for, which covers delays caused by other trades. The
+      "equitable adjustment" wording itself is a negotiating ask describing
+      how such claims are priced.
     source_url: "https://www.leg.state.nv.us/NRS/NRS-624.html#NRS624Sec628"
+    source_citation: "NRS 624.628(3)(c)"
     additional_sources:
       - "https://www.leg.state.nv.us/NRS/NRS-108.html#NRS108Sec2453"
     source_verified: false
+    verified_notes: >-
+      Supports: under NRS 624.628(3)(c), a provision requiring a lower-tiered
+      subcontractor to waive claims for "delay, acceleration, disruption or an
+      impact event that is unreasonable under the circumstances, that was not
+      within the contemplation of the parties at the time the agreement was
+      entered into, or for which the lower-tiered subcontractor is not
+      responsible" is "void and unenforceable." NRS 108.2453(2)(e) has similar
+      text. Does not support: voiding a waiver for delays that fit none of
+      those three categories.
     notes: >-
-      Search snippets of NRS 108.2453 (mechanics' lien chapter) show language
-      voiding contract terms that bar a claim for time or damages for a delay,
-      acceleration, disruption or impact that was unreasonable, not within the
-      contemplation of the parties when the contract was made, or that the
-      contractor was not responsible for. A commercial guide says NRS 624.628
-      has a similar rule for lower-tiered subcontractors. I saw only fragments
-      of both statutes. Courts elsewhere often enforce no-damages-for-delay
-      clauses with exceptions; whether a particular Nevada clause is void
-      depends on the facts of the delay.
+      The sample clause (section 8.4) waives delay damages "whatever the
+      cause", which reaches delays the sub is not responsible for, so it falls
+      within NRS 624.628(3)(c) at least for those delays. A clause limited to
+      delays the sub caused, or to reasonable, contemplated delays, may be
+      enforceable; the checker should explain which delays the clause reaches.
 
   - id: short_claim_notice
     name: Very short notice deadline for claims
@@ -238,8 +278,15 @@ rules:
       rise to it, or within any longer period Contractor has under the Prime
       Contract, whichever is longer. Late notice bars a claim only to the
       extent Contractor shows it was actually harmed by the delay in notice.
+    fair_alternative_basis: >-
+      Industry practice and fairness ask; no Nevada statute found.
     source_url: null
+    source_citation: null
     source_verified: false
+    verified_notes: >-
+      No statute cited, so there is nothing to verify. No Nevada statute
+      setting a minimum notice period for claims under private construction
+      subcontracts was found.
     notes: >-
       basis: general industry practice; no Nevada statute found. I did not find
       a Nevada statute that sets a minimum notice period for claims under
@@ -276,8 +323,14 @@ rules:
       pay Subcontractor for that work at its reasonable cost plus an agreed
       markup, and any disagreement about price shall not delay payment of the
       undisputed amount.
+    fair_alternative_basis: >-
+      Industry practice and fairness ask; no Nevada statute found.
     source_url: null
+    source_citation: null
     source_verified: false
+    verified_notes: >-
+      No statute cited, so there is nothing to verify. No Nevada statute on
+      payment for directed changed work in private subcontracts was found.
     notes: >-
       basis: general industry practice; no Nevada statute found. Requiring
       change orders in writing is normal and not unfair by itself. The risk is
@@ -291,10 +344,12 @@ rules:
     plain_meaning: >-
       A backcharge is a cost the general contractor deducts from your payment
       for work it says it did for you (such as cleanup or repairs); this rule
-      flags clauses that let it do so without warning you first.
+      flags clauses that let it deduct money without giving you proper written
+      notice.
     why_it_hurts_the_sub: >-
-      Without notice you lose the chance to fix the problem yourself, usually
-      far cheaper, or to dispute it. Unchecked backcharges plus markups can
+      Without notice you cannot check or dispute the charge, and without a
+      warning before the work is done you lose the chance to fix the problem
+      yourself, usually far cheaper. Unchecked backcharges plus markups can
       quietly eat a large part of your contract balance.
     default_severity: medium
     signals:
@@ -307,21 +362,42 @@ rules:
       - "sole discretion"
       - "charge against any amount due"
     fair_alternative: >-
-      Before performing work at Subcontractor's expense, Contractor shall give
-      Subcontractor written notice describing the problem and at least
-      forty-eight (48) hours (or a shorter time only in a genuine safety
-      emergency) to correct it. Any backcharge shall be supported by itemized
-      records and limited to Contractor's reasonable actual cost.
+      If Contractor intends to withhold any amount from a payment, including
+      for a backcharge, Contractor shall give Subcontractor a signed written
+      notice of withholding, stating the amount withheld, the reason and the
+      section of this Subcontract it relies on, on or before the date the
+      payment is due. In addition, before performing work at Subcontractor's
+      expense, Contractor shall give Subcontractor written notice describing
+      the problem and at least forty-eight (48) hours (or a shorter time only
+      in a genuine safety emergency) to correct it, and any backcharge shall be
+      supported by itemized records and limited to Contractor's reasonable
+      actual cost.
+    fair_alternative_basis: >-
+      The written notice of withholding (signed, amount, reason, contract
+      reference, on or before the payment due date) rests on NRS 624.624(3).
+      The 48-hour warning and cure period before the work is done, itemized
+      records and the actual-cost limit are a fairness ask; no statute found.
     source_url: "https://www.leg.state.nv.us/NRS/NRS-624.html#NRS624Sec624"
+    source_citation: "NRS 624.624(3)"
     source_verified: false
+    verified_notes: >-
+      Supports: NRS 624.624(3) requires a higher-tiered contractor that
+      withholds money from a payment to give a signed written notice of
+      withholding stating the amount and the reason, with a reference to the
+      contract, "on or before the date the payment is due". NRS 624.624 also
+      allows money for fixing defective work to be withheld only to the extent
+      it exceeds 50 percent of the retention already held. Does not support:
+      the statute does NOT require any warning before the general contractor
+      does the work, and gives no cure period.
     notes: >-
-      Mirror text of NRS 624.624 appears to require a higher-tiered contractor
-      that withholds money from a payment to give the lower-tiered
-      subcontractor a written "notice of withholding" (on or before the
-      payment due date) identifying the amount withheld, and lets the sub
-      dispute it. I have not confirmed whether that notice rule clearly covers
-      every kind of backcharge or deduction. The 48-hour cure period in the
-      fair_alternative is a negotiating suggestion, not a legal rule.
+      The sample clause (section 6.5) lets Contractor deduct costs "without
+      prior notice". The legal problem is a deduction with no written notice of
+      withholding by the payment due date; the lack of a warning or cure
+      period before the work is done is a fairness problem only. The checker
+      should keep these two points separate. For defective-work deductions,
+      also compare the amount with 50 percent of the retention already held.
+      The subsection containing the 50 percent rule was not recorded; confirm
+      it when re-checking.
 
   - id: unconditional_lien_waiver_before_payment
     name: Unconditional lien waiver before payment
@@ -345,24 +421,33 @@ rules:
       - "waives all lien rights"
     fair_alternative: >-
       With each payment application Subcontractor shall deliver a conditional
-      waiver and release in the form required by Nevada law, effective only
+      waiver and release in the form required by NRS 108.2457, effective only
       when the payment clears. Subcontractor shall deliver an unconditional
       waiver for a payment only after it has actually received that payment in
       good funds.
+    fair_alternative_basis: >-
+      Rests on NRS 108.2457(2) and (5)(b): statutory form, enforceable only
+      to the extent of payment actually received, and the unconditional form
+      is for use where the claimant has been paid.
     source_url: "https://www.leg.state.nv.us/NRS/NRS-108.html#NRS108Sec2457"
+    source_citation: "NRS 108.2457(2); NRS 108.2457(5)(b)"
     additional_sources:
       - "https://www.leg.state.nv.us/NRS/NRS-108.html#NRS108Sec2453"
     source_verified: false
+    verified_notes: >-
+      Supports: under NRS 108.2457(2), a lien waiver is not enforceable unless
+      it uses the statutory form and "the lien claimant received payment ...
+      and then only to the extent of the payment received". Under NRS
+      108.2457(5)(b), the unconditional form is for use where the claimant
+      "has been paid". Does not support: anything about payment bond rights;
+      they are not covered by this section.
     notes: >-
-      Search snippets indicate NRS 108.2457 sets out statutory forms for
-      conditional and unconditional waivers (progress and final), and that a
-      waiver must follow those forms to be effective; NRS 108.2453 appears to
-      make contract terms that waive or limit lien rights void, except through
-      those statutory waiver forms. I did not read the full text. I am not
-      sure exactly how Nevada treats an unconditional waiver signed before
-      payment; one commercial guide says such waivers are risky because they
-      take effect even if payment fails. Also check whether payment bond rights
-      are handled the same way.
+      The sample clause (section 5.7) also requires a waiver of "payment bond
+      rights" before payment. NRS 108.2457 does not cover payment bond
+      rights, so the checker must not cite it for that part; the bond part is
+      a business risk with no statute cited. NRS 108.2453 is kept as an
+      additional source but was not part of the verified findings for this
+      rule.
 
   - id: termination_for_convenience
     name: Termination for convenience without fair payment
@@ -390,8 +475,15 @@ rules:
       performed, materials ordered or delivered that cannot be returned,
       reasonable demobilization and termination costs, and a reasonable
       overhead and profit on work performed.
+    fair_alternative_basis: >-
+      Industry practice and fairness ask; no Nevada statute found.
     source_url: null
+    source_citation: null
     source_verified: false
+    verified_notes: >-
+      No statute cited, so there is nothing to verify. No Nevada statute on
+      termination for convenience in private construction subcontracts was
+      found.
     notes: >-
       basis: general industry practice; no Nevada statute found. I did not find
       a Nevada statute on termination for convenience in private construction
@@ -425,15 +517,21 @@ rules:
       or federal courts for the county in Nevada where the Project is located.
       In any dispute, the prevailing party shall be entitled to recover its
       reasonable attorney's fees and costs from the other party.
+    fair_alternative_basis: >-
+      The Nevada venue sentence rests on NRS 108.2453(2)(c)-(d). The
+      prevailing-party attorney-fee sentence is a fairness ask; no statute
+      found.
     source_url: "https://www.leg.state.nv.us/NRS/NRS-108.html#NRS108Sec2453"
+    source_citation: "NRS 108.2453(2)(c)-(d)"
     source_verified: false
+    verified_notes: >-
+      Supports: NRS 108.2453(2)(c)-(d) address out-of-state venue provisions
+      in contracts for work of improvement in Nevada. Does not support: the
+      attorney-fees half of this rule; no statute found, it is a fairness ask.
+      Section history: enacted 2003, amended 2005.
     notes: >-
-      Mirror text of NRS 108.2453 (2019 version, as quoted in search results)
-      appears to make void a provision in a contract for improving property in
-      Nevada that requires litigation, arbitration or other dispute resolution
-      to happen outside Nevada, or that makes the contract subject to another
-      state's laws. I did NOT find a Nevada statute that specifically bans
-      one-sided attorney-fee clauses in construction contracts; that half of
-      the rule is based on general fairness, not a cited law. Severity is
-      "medium" by default but could reasonably be raised to "high" when both
-      halves appear together.
+      Attorney fees: no statute found; fairness ask. The checker may flag the
+      one-sided fee clause as unfair but must not say the law forbids it.
+      Severity is "medium" by default but could reasonably be raised to "high"
+      when both halves appear together. Quote the exact wording of NRS
+      108.2453(2)(c)-(d) in verified_notes at the next re-check.

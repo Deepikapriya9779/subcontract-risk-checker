@@ -81,6 +81,13 @@ articles are never sources; where useful they appear in `notes`, labelled
 rule cites NRS 40.693 with the label "applies to residential construction
 only; sample project is commercial" (`source_scope`).
 
+Each rule also has `source_citation` (the exact subsection), `verified_notes`
+(what the statute does and does not support, from the project owner's reading
+of the official leg.state.nv.us pages) and `fair_alternative_basis` (which parts
+of the suggested wording rest on a statute and which are a fairness ask or
+industry practice). All rules stay `source_verified: false` until final
+sign-off.
+
 **No source has been verified yet.** Every rule carries
 `source_verified: false` until a person checks it against the actual source.
 The `notes` field of each rule says what is uncertain.

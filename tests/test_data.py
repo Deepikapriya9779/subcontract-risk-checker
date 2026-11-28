@@ -26,7 +26,9 @@ REQUIRED_RULE_FIELDS = {
     "default_severity": str,
     "signals": list,
     "fair_alternative": str,
+    "fair_alternative_basis": str,
     "source_verified": bool,
+    "verified_notes": str,
     "notes": str,
 }
 SEVERITIES = {"high", "medium", "low"}
@@ -130,6 +132,42 @@ def test_non_statute_links_in_notes_are_labelled_leads(rules):
                 assert LEAD_LABEL in rule["notes"], f"{rule['id']}: unlabelled link {link}"
         non_statute = [l for l in links if not l.startswith(STATUTE_URL_PREFIX)]
         assert rule["notes"].count(LEAD_LABEL) >= len(non_statute), rule["id"]
+
+
+def test_source_citation_matches_source_url(rules):
+    for rule in rules:
+        assert "source_citation" in rule, rule["id"]
+        if rule["source_url"] is None:
+            assert rule["source_citation"] is None, rule["id"]
+        else:
+            assert isinstance(rule["source_citation"], str), rule["id"]
+            assert rule["source_citation"].startswith("NRS "), rule["id"]
+
+
+def test_expected_citations(rules):
+    by_id = {r["id"]: r for r in rules}
+    expected = {
+        "pay_if_paid": "NRS 624.628(3)(a)-(b)",
+        "no_damages_for_delay": "NRS 624.628(3)(c)",
+        "backcharge_without_notice": "NRS 624.624(3)",
+        "venue_and_attorney_fees": "NRS 108.2453(2)(c)-(d)",
+    }
+    for rule_id, citation in expected.items():
+        assert by_id[rule_id]["source_citation"] == citation, rule_id
+    assert "624.624(2)(a)(1)" in by_id["retainage"]["source_citation"]
+    assert "624.624(5)" in by_id["retainage"]["source_citation"]
+    assert "108.2457(2)" in by_id["unconditional_lien_waiver_before_payment"]["source_citation"]
+    assert "108.2457(5)(b)" in by_id["unconditional_lien_waiver_before_payment"]["source_citation"]
+
+
+def test_nrs_624_609_not_cited(rules):
+    for rule in rules:
+        cited = [rule["source_url"] or ""] + list(rule.get("additional_sources", []))
+        assert not any("NRS624Sec609" in url for url in cited), rule["id"]
+
+
+def test_outdated_unreachable_header_removed():
+    assert "could not be reached" not in RULES_PATH.read_text(encoding="utf-8")
 
 
 def test_rules_without_nevada_statute_have_null_source(rules):
