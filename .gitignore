@@ -85,3 +85,6 @@ dmypy.json
 .idea/
 .DS_Store
 Thumbs.db
+
+# Evaluation output (findings, rejected log, raw AI replies)
+output/

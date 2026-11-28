@@ -3,3 +3,4 @@ python-docx
 pypdf
 pyyaml
 pytest
+anthropic
