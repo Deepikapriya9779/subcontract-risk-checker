@@ -1,0 +1,5 @@
+reportlab
+python-docx
+pypdf
+pyyaml
+pytest

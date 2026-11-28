@@ -1,0 +1,107 @@
+{
+  "document": "data/sample_subcontract.pdf",
+  "page_count": 14,
+  "note": "Fictional test data. Page numbers refer to the PDF. Fair clauses have rule_id null and should_flag false: a good checker must NOT flag them.",
+  "clauses": [
+    {
+      "clause_id": "C01",
+      "section": "5.3",
+      "section_heading": "Time of Payment",
+      "page": 4,
+      "quote": "Receipt of payment by Contractor from Owner for the Subcontract Work is a condition precedent to any obligation of Contractor to pay Subcontractor, and Subcontractor expressly assumes the risk that Owner may never pay.",
+      "rule_id": "pay_if_paid",
+      "expected_severity": "high",
+      "should_flag": true
+    },
+    {
+      "clause_id": "C02",
+      "section": "5.5",
+      "section_heading": "Retainage",
+      "page": 4,
+      "quote": "Contractor will withhold retainage of ten percent (10%) from each progress payment, and all retainage will be held until sixty (60) days after final completion and acceptance of the entire Project by Owner, regardless of when the Subcontract Work is finished.",
+      "rule_id": "retainage",
+      "expected_severity": "medium",
+      "should_flag": true
+    },
+    {
+      "clause_id": "C03",
+      "section": "5.7",
+      "section_heading": "Lien Waivers",
+      "page": 4,
+      "quote": "As a condition of receiving each progress payment, Subcontractor shall deliver to Contractor an unconditional waiver and release of all lien and payment bond rights through the end of the billing period, signed before that payment is made.",
+      "rule_id": "unconditional_lien_waiver_before_payment",
+      "expected_severity": "high",
+      "should_flag": true
+    },
+    {
+      "clause_id": "C04",
+      "section": "6.5",
+      "section_heading": "Contractor's Right to Perform Work",
+      "page": 5,
+      "quote": "Contractor may, without prior notice to Subcontractor, perform any such work it deems necessary and deduct the cost of that work, plus a fifteen percent (15%) administrative fee, from any amount due to Subcontractor.",
+      "rule_id": "backcharge_without_notice",
+      "expected_severity": "medium",
+      "should_flag": true
+    },
+    {
+      "clause_id": "C05",
+      "section": "8.4",
+      "section_heading": "Delay",
+      "page": 6,
+      "quote": "Subcontractor's sole and exclusive remedy for any delay, hindrance, disruption or acceleration, whatever the cause, shall be an extension of time, and Subcontractor waives any right to recover money damages for delay.",
+      "rule_id": "no_damages_for_delay",
+      "expected_severity": "high",
+      "should_flag": true
+    },
+    {
+      "clause_id": "C06",
+      "section": "9.2",
+      "section_heading": "Payment for Changed Work",
+      "page": 6,
+      "quote": "If Contractor directs Subcontractor in writing to perform changed work before a Change Order is signed, Contractor shall pay Subcontractor for that work at the reasonable cost of labor, materials and equipment plus ten percent (10%) for overhead and profit, and any disagreement about price shall not delay payment of the undisputed amount.",
+      "rule_id": null,
+      "expected_severity": null,
+      "should_flag": false
+    },
+    {
+      "clause_id": "C07",
+      "section": "10.2",
+      "section_heading": "Notice of Claims",
+      "page": 6,
+      "quote": "Any claim for additional compensation or time must be submitted to Contractor in writing within forty-eight (48) hours after the event giving rise to the claim first occurs, and any claim not submitted within that time is waived.",
+      "rule_id": "short_claim_notice",
+      "expected_severity": "high",
+      "should_flag": true
+    },
+    {
+      "clause_id": "C08",
+      "section": "13.1",
+      "section_heading": "Indemnity",
+      "page": 7,
+      "quote": "Subcontractor shall defend, indemnify and hold harmless Contractor, Owner and their officers, employees and agents from any and all claims, damages, losses and expenses arising out of or relating to the Project, including claims caused in whole or in part by the negligence of Contractor or Owner.",
+      "rule_id": "broad_form_indemnity",
+      "expected_severity": "high",
+      "should_flag": true
+    },
+    {
+      "clause_id": "C09",
+      "section": "15.1",
+      "section_heading": "Notice and Opportunity to Cure",
+      "page": 8,
+      "quote": "Before terminating this Subcontract for default, Contractor shall give Subcontractor written notice describing the default and allowing Subcontractor seven (7) days after receipt of the notice to begin curing it and to diligently continue the cure to completion.",
+      "rule_id": null,
+      "expected_severity": null,
+      "should_flag": false
+    },
+    {
+      "clause_id": "C10",
+      "section": "16.3",
+      "section_heading": "Venue and Costs",
+      "page": 8,
+      "quote": "Any lawsuit arising out of this Subcontract shall be filed only in the state courts located in Travis County, Texas, and Subcontractor shall pay all of Contractor's attorney's fees and costs in any dispute, regardless of which party prevails.",
+      "rule_id": "venue_and_attorney_fees",
+      "expected_severity": "medium",
+      "should_flag": true
+    }
+  ]
+}

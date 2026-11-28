@@ -1,0 +1,436 @@
+# Rule list for subcontract-risk-checker (milestone M1).
+#
+# Each rule describes one kind of contract clause that is often risky for a
+# SUBCONTRACTOR (the trade company hired by the general contractor).
+#
+# IMPORTANT
+# - This is not legal advice. Rules are starting points for a human review.
+# - Every source below is marked source_verified: false. The project owner
+#   checks each one against the actual source before it is trusted.
+# - The official Nevada Legislature site (leg.state.nv.us) could not be reached
+#   while this file was written. Section numbers and summaries in "notes" come
+#   from public mirrors of the statutes (law.justia.com) and from public
+#   explainers seen in search results, not from reading the official page.
+#   The "#NRS624Sec628"-style anchors follow the usual pattern on that site
+#   but were not clicked through.
+#
+# Fields
+#   id                    short stable identifier used by the answer key
+#   name                  human-readable name
+#   plain_meaning         one sentence a non-lawyer can understand
+#   why_it_hurts_the_sub  the practical harm to the subcontractor
+#   default_severity      high / medium / low (before looking at the details)
+#   signals               words and phrases that usually show up in this clause
+#   fair_alternative      suggested fallback wording to propose instead
+#   source_url            one public source to check the rule against
+#   additional_sources    optional extra public sources (also unverified)
+#   source_verified       always false until the project owner checks it
+#   notes                 limits, doubts and things to double-check
+
+rules:
+
+  - id: pay_if_paid
+    name: Pay-if-paid / pay-when-paid
+    plain_meaning: >-
+      The general contractor only has to pay you after (pay-when-paid) or only
+      if (pay-if-paid) the property owner pays the general contractor first.
+    why_it_hurts_the_sub: >-
+      You carry the risk that the owner pays late or never pays, even though
+      you have no contract with the owner and no control over the reasons. A
+      pay-if-paid version can mean you are never paid for finished work.
+    default_severity: high
+    signals:
+      - "condition precedent"
+      - "receipt of payment"
+      - "receives payment from Owner"
+      - "only if"
+      - "if and only if"
+      - "pay-if-paid"
+      - "pay-when-paid"
+      - "assumes the risk"
+      - "Owner may never pay"
+      - "after Contractor receives payment"
+    fair_alternative: >-
+      Contractor shall pay Subcontractor the approved amount of each payment
+      application, less retainage allowed by law, by the earlier of (a) the
+      payment date in this Subcontract or (b) ten (10) days after Contractor
+      receives payment from Owner for that work. Contractor's obligation to pay
+      is not conditioned on Contractor receiving payment from Owner.
+    source_url: "https://www.leg.state.nv.us/NRS/NRS-624.html#NRS624Sec628"
+    additional_sources:
+      - "https://www.leg.state.nv.us/NRS/NRS-624.html#NRS624Sec624"
+      - "https://bradley.com/insights/publications/2022/10/nevada-supreme-court-holds-that-pay-if-paid-provisions-require-a-case-by-case-analysis"
+    source_verified: false
+    notes: >-
+      "Pay-when-paid" usually only sets the timing; "pay-if-paid" makes owner
+      payment a condition, which is worse for the sub. Mirror text of NRS
+      624.628 appears to make void a provision that requires a lower-tiered
+      subcontractor to waive, or that limits, rights under NRS 624.624 to
+      624.630 (Nevada's prompt-payment sections). A 2022 law-firm explainer
+      (Bradley) says the Nevada Supreme Court treats pay-if-paid clauses case by
+      case and finds them unenforceable where they limit prompt-payment rights.
+      I did not read the court opinions. Whether a given clause is void depends
+      on its exact wording and the contract date (one explainer says older,
+      pre-2003 contracts were treated differently). Not checked: how the rule
+      applies to public works under NRS chapter 338.
+
+  - id: retainage
+    name: Excessive or long-held retainage
+    plain_meaning: >-
+      Retainage (also called "retention") is a slice of each payment that the
+      general contractor keeps back until later; this rule flags retainage that
+      is too large or held too long.
+    why_it_hurts_the_sub: >-
+      Retainage often equals or exceeds your profit on the job. If it is a high
+      percentage, or is only released when the whole project is finished
+      (which can be months after your work ends), you are financing the project
+      out of your own pocket.
+    default_severity: medium
+    signals:
+      - "retainage"
+      - "retention"
+      - "withhold ten percent"
+      - "10%"
+      - "final completion of the entire Project"
+      - "acceptance of the entire Project"
+      - "held until"
+      - "regardless of when the Subcontract Work is finished"
+    fair_alternative: >-
+      Contractor may withhold retainage of not more than five percent (5%) of
+      each progress payment, or any lower amount required by law. Contractor
+      shall release Subcontractor's retainage within the time required by law,
+      and in any event within thirty (30) days after the Subcontract Work is
+      complete and accepted, without waiting for completion of the entire
+      Project.
+    source_url: "https://www.leg.state.nv.us/NRS/NRS-624.html#NRS624Sec624"
+    additional_sources:
+      - "https://www.leg.state.nv.us/NRS/NRS-624.html#NRS624Sec609"
+      - "https://archive.leg.state.nv.us/Session/78th2015/Bills/SB/SB254_EN.pdf"
+    source_verified: false
+    notes: >-
+      A 2015 Nevada bill (SB 254) is described in its digest as lowering the
+      retention cap on private projects from 10 percent to 5 percent, and mirror
+      text of NRS 624.624 shows a 5 percent limit on retention a higher-tiered
+      contractor withholds from a lower-tiered subcontractor. I did NOT confirm
+      the exact rules on WHEN retention must be released; one commercial guide
+      mentions 30 days after completion but I treat that as unverified. Public
+      works (NRS chapter 338) have separate retainage rules. The 30-day release
+      in the fair_alternative is a negotiating suggestion, not a statement of
+      the law.
+
+  - id: broad_form_indemnity
+    name: Broad-form indemnity
+    plain_meaning: >-
+      Indemnity is a promise to pay for someone else's losses; "broad-form"
+      indemnity makes you pay for losses even when the general contractor or
+      owner caused them.
+    why_it_hurts_the_sub: >-
+      You can end up paying for accidents and mistakes you did not cause, and
+      your insurance may not cover that promise. One claim can exceed the
+      entire value of your subcontract.
+    default_severity: high
+    signals:
+      - "defend, indemnify and hold harmless"
+      - "indemnify"
+      - "hold harmless"
+      - "any and all claims"
+      - "arising out of or relating to"
+      - "in whole or in part"
+      - "negligence of Contractor"
+      - "regardless of whether caused by"
+      - "sole negligence"
+    fair_alternative: >-
+      To the fullest extent permitted by law, Subcontractor shall indemnify
+      Contractor and Owner from claims for bodily injury or property damage, but
+      only to the extent caused by the negligent acts or omissions of
+      Subcontractor or anyone working for Subcontractor. Subcontractor has no
+      duty to indemnify any party for that party's own negligence.
+    source_url: "https://www.leg.state.nv.us/NRS/NRS-040.html#NRS040Sec693"
+    additional_sources:
+      - "https://www.jdsupra.com/legalnews/under-construction-june-2013-nevada-i-48227/"
+    source_verified: false
+    notes: >-
+      I am least sure about this rule's source. Mirror text of NRS 40.693
+      appears to limit indemnity and defense duties that a "controlling party"
+      can impose on subcontractors, but ONLY for residential construction
+      (contracts entered into on or after February 24, 2015). The sample
+      project is a commercial office building, so that statute may not apply to
+      it. For commercial work, a 2013 law-firm article describes Nevada case
+      law requiring the indemnity clause to mention the indemnitee's own
+      negligence expressly before it covers that negligence; it says there was
+      no general statutory ban at that time. The article predates 2015. Check
+      the current text and any newer cases.
+
+  - id: no_damages_for_delay
+    name: No damages for delay
+    plain_meaning: >-
+      If the job is delayed, you can get more time but never more money, even
+      when the general contractor or owner caused the delay.
+    why_it_hurts_the_sub: >-
+      Delays cost real money: crews standing by, equipment rental, extended
+      supervision and higher labor or material prices later. This clause puts
+      all of those costs on you, including delays you did nothing to cause.
+    default_severity: high
+    signals:
+      - "sole and exclusive remedy"
+      - "extension of time"
+      - "no damages for delay"
+      - "waives any right to recover"
+      - "delay, hindrance, disruption"
+      - "whatever the cause"
+      - "acceleration"
+      - "money damages for delay"
+    fair_alternative: >-
+      If Subcontractor is delayed, disrupted or accelerated by causes beyond its
+      control and not its fault, including acts or omissions of Contractor,
+      Owner or other trades, Subcontractor is entitled to an extension of time
+      and to an adjustment of the Subcontract Price for its reasonable
+      additional costs, to the extent Contractor recovers or could recover such
+      costs from Owner or the cause was Contractor's responsibility.
+    source_url: "https://www.leg.state.nv.us/NRS/NRS-624.html#NRS624Sec628"
+    additional_sources:
+      - "https://www.leg.state.nv.us/NRS/NRS-108.html#NRS108Sec2453"
+    source_verified: false
+    notes: >-
+      Search snippets of NRS 108.2453 (mechanics' lien chapter) show language
+      voiding contract terms that bar a claim for time or damages for a delay,
+      acceleration, disruption or impact that was unreasonable, not within the
+      contemplation of the parties when the contract was made, or that the
+      contractor was not responsible for. A commercial guide says NRS 624.628
+      has a similar rule for lower-tiered subcontractors. I saw only fragments
+      of both statutes. Courts elsewhere often enforce no-damages-for-delay
+      clauses with exceptions; whether a particular Nevada clause is void
+      depends on the facts of the delay.
+
+  - id: short_claim_notice
+    name: Very short notice deadline for claims
+    plain_meaning: >-
+      You must give written notice of any request for extra money or time
+      within a very short window (for example 48 hours), or you lose the right
+      to ask at all.
+    why_it_hurts_the_sub: >-
+      On a busy job it is easy to miss a 48-hour deadline, and the cost of a
+      problem is often not known that fast. Missing the deadline can forfeit
+      legitimate claims worth far more than the paperwork.
+    default_severity: high
+    signals:
+      - "within forty-eight (48) hours"
+      - "within 48 hours"
+      - "within twenty-four (24) hours"
+      - "within three (3) days"
+      - "shall be waived"
+      - "is waived"
+      - "deemed waived"
+      - "written notice of claim"
+      - "failure to give notice"
+    fair_alternative: >-
+      Subcontractor shall give Contractor written notice of a claim within
+      twenty-one (21) days after Subcontractor first knows of the event giving
+      rise to it, or within any longer period Contractor has under the Prime
+      Contract, whichever is longer. Late notice bars a claim only to the
+      extent Contractor shows it was actually harmed by the delay in notice.
+    source_url: "https://www.acquisition.gov/far/52.243-1"
+    source_verified: false
+    notes: >-
+      I did not find a Nevada statute that sets a minimum notice period for
+      private construction claims. The source is the federal changes clause
+      (FAR 52.243-1), which search results show gives the contractor 30 days
+      from receiving a written change order to assert a right to an
+      adjustment. It is cited only as a public benchmark for what a "normal"
+      period looks like; federal acquisition rules do not govern a private
+      Nevada subcontract. The severity "high" reflects how often such clauses
+      cost subs money, not a legal rule. What counts as "too short" is a
+      judgment call; the checker should treat under about 7 days as a strong
+      signal.
+
+  - id: change_order_only_signed
+    name: Changes paid only by signed change order
+    plain_meaning: >-
+      A change order is a signed document that changes the work, price or time;
+      this rule flags clauses saying you will not be paid for any extra work
+      unless a change order was signed first, even if the general contractor
+      told you to do the work.
+    why_it_hurts_the_sub: >-
+      On real jobs, superintendents often direct extra work verbally to keep
+      the schedule moving. If the paperwork lags, this clause lets the general
+      contractor refuse to pay for work it asked for and received.
+    default_severity: medium
+    signals:
+      - "signed Change Order"
+      - "written Change Order signed by"
+      - "no payment for extra work"
+      - "without a fully executed Change Order"
+      - "oral directions"
+      - "verbal direction"
+      - "at Subcontractor's own risk"
+      - "volunteer"
+    fair_alternative: >-
+      If Contractor directs Subcontractor in writing (including by email) to
+      perform changed work before a Change Order is signed, Contractor shall
+      pay Subcontractor for that work at its reasonable cost plus an agreed
+      markup, and any disagreement about price shall not delay payment of the
+      undisputed amount.
+    source_url: "https://www.acquisition.gov/far/subpart-43.2"
+    source_verified: false
+    notes: >-
+      Requiring change orders in writing is normal and not unfair by itself.
+      The risk is a clause that combines "signed change order only" with "no
+      payment for directed work". The source is the federal change-order
+      subpart (FAR 43.2), cited only as a public example of how a written
+      change-order process works; it does not govern private Nevada contracts.
+      I did not find a Nevada statute on this point. This rule is NOT planted
+      in the sample subcontract as a risky clause; a FAIR change-order clause
+      is planted instead, to test that the checker does not flag fair wording.
+
+  - id: backcharge_without_notice
+    name: Backcharges without notice
+    plain_meaning: >-
+      A backcharge is a cost the general contractor deducts from your payment
+      for work it says it did for you (such as cleanup or repairs); this rule
+      flags clauses that let it do so without warning you first.
+    why_it_hurts_the_sub: >-
+      Without notice you lose the chance to fix the problem yourself, usually
+      far cheaper, or to dispute it. Unchecked backcharges plus markups can
+      quietly eat a large part of your contract balance.
+    default_severity: medium
+    signals:
+      - "without prior notice"
+      - "without notice to Subcontractor"
+      - "backcharge"
+      - "deduct the cost"
+      - "administrative fee"
+      - "it deems necessary"
+      - "sole discretion"
+      - "charge against any amount due"
+    fair_alternative: >-
+      Before performing work at Subcontractor's expense, Contractor shall give
+      Subcontractor written notice describing the problem and at least
+      forty-eight (48) hours (or a shorter time only in a genuine safety
+      emergency) to correct it. Any backcharge shall be supported by itemized
+      records and limited to Contractor's reasonable actual cost.
+    source_url: "https://www.leg.state.nv.us/NRS/NRS-624.html#NRS624Sec624"
+    source_verified: false
+    notes: >-
+      Mirror text of NRS 624.624 appears to require a higher-tiered contractor
+      that withholds money from a payment to give the lower-tiered
+      subcontractor a written "notice of withholding" (on or before the
+      payment due date) identifying the amount withheld, and lets the sub
+      dispute it. I have not confirmed whether that notice rule clearly covers
+      every kind of backcharge or deduction. The 48-hour cure period in the
+      fair_alternative is a negotiating suggestion, not a legal rule.
+
+  - id: unconditional_lien_waiver_before_payment
+    name: Unconditional lien waiver before payment
+    plain_meaning: >-
+      A lien is a legal claim against the property that helps unpaid
+      contractors get paid; this rule flags clauses that make you sign an
+      "unconditional" waiver (giving up that claim no matter what) before you
+      have actually been paid.
+    why_it_hurts_the_sub: >-
+      If the check never comes or bounces, you have already given up one of
+      your strongest tools for getting paid. A conditional waiver, which only
+      takes effect once payment clears, protects both sides.
+    default_severity: high
+    signals:
+      - "unconditional waiver"
+      - "unconditional lien waiver"
+      - "waiver and release of all lien"
+      - "before that payment is made"
+      - "as a condition of receiving"
+      - "payment bond rights"
+      - "waives all lien rights"
+    fair_alternative: >-
+      With each payment application Subcontractor shall deliver a conditional
+      waiver and release in the form required by Nevada law, effective only
+      when the payment clears. Subcontractor shall deliver an unconditional
+      waiver for a payment only after it has actually received that payment in
+      good funds.
+    source_url: "https://www.leg.state.nv.us/NRS/NRS-108.html#NRS108Sec2457"
+    additional_sources:
+      - "https://www.leg.state.nv.us/NRS/NRS-108.html#NRS108Sec2453"
+    source_verified: false
+    notes: >-
+      Search snippets indicate NRS 108.2457 sets out statutory forms for
+      conditional and unconditional waivers (progress and final), and that a
+      waiver must follow those forms to be effective; NRS 108.2453 appears to
+      make contract terms that waive or limit lien rights void, except through
+      those statutory waiver forms. I did not read the full text. I am not
+      sure exactly how Nevada treats an unconditional waiver signed before
+      payment; one commercial guide says such waivers are risky because they
+      take effect even if payment fails. Also check whether payment bond rights
+      are handled the same way.
+
+  - id: termination_for_convenience
+    name: Termination for convenience without fair payment
+    plain_meaning: >-
+      Termination for convenience lets the general contractor end your
+      subcontract at any time for no reason; this rule flags versions that do
+      not pay you fairly for work done, materials bought and costs of shutting
+      down.
+    why_it_hurts_the_sub: >-
+      You may have hired crew, bought material and turned down other jobs. If
+      termination pays only for installed work, or nothing at all, you absorb
+      those costs plus the lost profit on the rest of the job.
+    default_severity: medium
+    signals:
+      - "for its convenience"
+      - "for convenience"
+      - "at any time and for any reason"
+      - "without cause"
+      - "shall not be entitled to anticipated profit"
+      - "only for work installed"
+      - "sole remedy"
+    fair_alternative: >-
+      Contractor may terminate this Subcontract for convenience on seven (7)
+      days' written notice. Subcontractor shall then be paid for all work
+      performed, materials ordered or delivered that cannot be returned,
+      reasonable demobilization and termination costs, and a reasonable
+      overhead and profit on work performed.
+    source_url: "https://www.acquisition.gov/far/52.249-2"
+    source_verified: false
+    notes: >-
+      Cited as a public federal example (FAR 52.249-2, termination for
+      convenience in fixed-price contracts) of what a structured termination
+      settlement covers, such as payment for completed work and certain costs.
+      It does not govern private Nevada contracts, and I only saw fragments of
+      the clause in search results. I did not find a Nevada statute on
+      termination for convenience. This rule is NOT planted in the sample
+      subcontract (the sample has no termination-for-convenience clause).
+
+  - id: venue_and_attorney_fees
+    name: Out-of-state venue or one-sided attorney fees
+    plain_meaning: >-
+      Venue is the place where lawsuits must be filed; this rule flags clauses
+      forcing disputes into another state's courts, or making only you pay
+      lawyers' fees, even if you win.
+    why_it_hurts_the_sub: >-
+      Suing or defending far from home is expensive, and a one-sided fee clause
+      means even a winning claim can cost you more than it is worth. Together
+      they discourage you from pursuing money you are owed.
+    default_severity: medium
+    signals:
+      - "exclusive venue"
+      - "filed only in"
+      - "courts located in"
+      - "submit to the jurisdiction"
+      - "State of Texas"
+      - "regardless of which party prevails"
+      - "Subcontractor shall pay all of Contractor's attorney's fees"
+      - "attorney's fees and costs"
+    fair_alternative: >-
+      Any lawsuit arising out of this Subcontract shall be filed in the state
+      or federal courts for the county in Nevada where the Project is located.
+      In any dispute, the prevailing party shall be entitled to recover its
+      reasonable attorney's fees and costs from the other party.
+    source_url: "https://www.leg.state.nv.us/NRS/NRS-108.html#NRS108Sec2453"
+    source_verified: false
+    notes: >-
+      Mirror text of NRS 108.2453 (2019 version, as quoted in search results)
+      appears to make void a provision in a contract for improving property in
+      Nevada that requires litigation, arbitration or other dispute resolution
+      to happen outside Nevada, or that makes the contract subject to another
+      state's laws. I did NOT find a Nevada statute that specifically bans
+      one-sided attorney-fee clauses in construction contracts; that half of
+      the rule is based on general fairness, not a cited law. Severity is
+      "medium" by default but could reasonably be raised to "high" when both
+      halves appear together.
