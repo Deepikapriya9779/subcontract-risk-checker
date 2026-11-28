@@ -432,8 +432,6 @@ rules:
       is for use where the claimant has been paid.
     source_url: "https://www.leg.state.nv.us/NRS/NRS-108.html#NRS108Sec2457"
     source_citation: "NRS 108.2457(2); NRS 108.2457(5)(b)"
-    additional_sources:
-      - "https://www.leg.state.nv.us/NRS/NRS-108.html#NRS108Sec2453"
     source_verified: true
     verified_notes: >-
       Supports: under NRS 108.2457(2), a lien waiver is not enforceable unless
@@ -446,9 +444,7 @@ rules:
       The sample clause (section 5.7) also requires a waiver of "payment bond
       rights" before payment. NRS 108.2457 does not cover payment bond
       rights, so the checker must not cite it for that part; the bond part is
-      a business risk with no statute cited. NRS 108.2453 is kept as an
-      additional source but was not part of the verified findings for this
-      rule.
+      a business risk with no statute cited.
 
   - id: termination_for_convenience
     name: Termination for convenience without fair payment

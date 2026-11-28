@@ -104,6 +104,30 @@ def test_only_signed_off_rules_marked_verified(rules):
         assert rule["source_verified"] is expected, rule["id"]
 
 
+def _section_from_url(url):
+    """'...#NRS108Sec2453' -> '108.2453'; '...#NRS040Sec693' -> '40.693'."""
+    m = re.search(r"#NRS(\d+[A-Z]?)Sec(\d+)$", url)
+    assert m, url
+    return f"{m.group(1).lstrip('0')}.{m.group(2)}"
+
+
+def test_verified_rules_cite_only_verified_sections(rules):
+    # A verified rule may cite only sections named in its verified findings.
+    for rule in rules:
+        if not rule["source_verified"]:
+            continue
+        verified_text = rule["source_citation"] + " " + rule["verified_notes"]
+        for url in [rule["source_url"]] + list(rule.get("additional_sources", [])):
+            section = _section_from_url(url)
+            assert f"NRS {section}" in verified_text, f"{rule['id']}: {section} not verified"
+
+
+def test_lien_waiver_rule_does_not_cite_108_2453(rules):
+    rule = {r["id"]: r for r in rules}["unconditional_lien_waiver_before_payment"]
+    cited = [rule["source_url"]] + list(rule.get("additional_sources", []))
+    assert not any("NRS108Sec2453" in url for url in cited)
+
+
 def test_verified_rules_cite_a_statute(rules):
     for rule in rules:
         if rule["source_verified"]:
