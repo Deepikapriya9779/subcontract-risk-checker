@@ -90,7 +90,6 @@ class ClassifyResult:
     findings: list[dict]
     model_requested: str
     model_served: str | None
-    temperature: str  # what happened with temperature 0, for the report
     stop_reason: str | None
     usage: dict = field(default_factory=dict)
     raw_text: str = ""
@@ -132,17 +131,6 @@ def make_client():
     return anthropic.Anthropic(api_key=key)
 
 
-def _is_temperature_rejection(exc: Exception) -> bool:
-    try:
-        import anthropic
-    except ImportError:  # pragma: no cover
-        return False
-    if not isinstance(exc, anthropic.BadRequestError):
-        return False
-    msg = str(exc).lower()
-    return "temperature" in msg or "sampling" in msg
-
-
 def classify(clauses: list[dict], rules: list[dict], client=None, model: str | None = None) -> ClassifyResult:
     """Send all clauses and rules to Claude in one call and return its findings.
 
@@ -163,17 +151,9 @@ def classify(clauses: list[dict], rules: list[dict], client=None, model: str | N
         },
     }
 
-    # Temperature 0 was requested. Newer models (including claude-sonnet-5-5)
-    # reject any non-default temperature with a 400; in that case the request
-    # is sent once more without it, and the report says so.
-    temperature_note = "0"
-    try:
-        response = client.messages.create(temperature=0, **params)
-    except Exception as exc:  # noqa: BLE001 - re-raised unless it is the temperature 400
-        if not _is_temperature_rejection(exc):
-            raise
-        temperature_note = "0 rejected by this model; sent without temperature"
-        response = client.messages.create(**params)
+    # No temperature is sent: this model does not take one (the anthropic SDK
+    # pinned in requirements.txt has no temperature argument at all).
+    response = client.messages.create(**params)
 
     stop_reason = getattr(response, "stop_reason", None)
     if stop_reason == "refusal":
@@ -201,7 +181,6 @@ def classify(clauses: list[dict], rules: list[dict], client=None, model: str | N
         findings=data["findings"],
         model_requested=model,
         model_served=getattr(response, "model", None),
-        temperature=temperature_note,
         stop_reason=stop_reason,
         usage=usage_dict,
         raw_text=text,

@@ -85,10 +85,8 @@ overlaps the key quote (8 or more words in a row). A risky clause counts as
 found only with the right `rule_id`; an "unsure" finding still counts, and the
 report says how many were only "unsure".
 
-Temperature: the design asks for temperature 0. Newer Claude models, including
-`claude-sonnet-5-5`, reject any non-default temperature with an error. The
-code sends `temperature=0` first and, if the model rejects it, sends the same
-request once more without it; the report shows which happened. That is why
+Temperature: no temperature is sent, because `claude-sonnet-5-5` does not
+take one. The model's answers can therefore vary from run to run, which is why
 `--runs 3` matters: it measures how repeatable the results really are.
 
 ## Terms used in this project

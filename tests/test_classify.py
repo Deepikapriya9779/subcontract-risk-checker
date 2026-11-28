@@ -21,16 +21,15 @@ def rules():
     return cl.load_rules(ROOT / "data" / "rules.yaml")
 
 
-def test_one_call_with_temperature_0_and_default_model(clauses, rules, fake_reply_text):
+def test_one_call_without_temperature_and_default_model(clauses, rules, fake_reply_text):
     client = FakeClient([fake_reply_text])
     result = cl.classify(clauses, rules, client=client)
     assert len(client.calls) == 1
     call = client.calls[0]
-    assert call["temperature"] == 0
+    assert "temperature" not in call
     assert call["model"] == "claude-sonnet-5-5"
     assert call["output_config"]["format"]["type"] == "json_schema"
     assert len(result.findings) == 13
-    assert result.temperature == "0"
 
 
 def test_model_from_env(monkeypatch, clauses, rules, fake_reply_text):
@@ -50,22 +49,6 @@ def test_all_clauses_sent_but_not_answer_key_hints(clauses, rules, fake_reply_te
     assert "default_severity" not in msg
     assert "NOT planted" not in msg
     assert "leg.state.nv.us" not in msg
-
-
-def test_temperature_rejection_retries_without_it(clauses, rules, fake_reply_text):
-    import anthropic
-    import httpx2
-
-    request = httpx2.Request("POST", "https://api.anthropic.com/v1/messages")
-    err = anthropic.BadRequestError(
-        "temperature: non-default values are not supported for this model",
-        response=httpx2.Response(400, request=request), body=None,
-    )
-    client = FakeClient([fake_reply_text], raise_first=err)
-    result = cl.classify(clauses, rules, client=client)
-    assert len(client.calls) == 2
-    assert "temperature" not in client.calls[1]
-    assert "rejected" in result.temperature
 
 
 def test_other_errors_are_not_swallowed(clauses, rules):
@@ -116,3 +99,15 @@ def test_key_is_passed_to_client_but_never_printed(monkeypatch, capsys):
     assert seen["key"] == "secret-rc-key"
     out = capsys.readouterr()
     assert "secret-rc-key" not in out.out + out.err
+
+
+def test_sent_params_are_accepted_by_installed_sdk(clauses, rules, fake_reply_text):
+    """The fake client accepts any keyword; the real SDK does not. Check against it."""
+    import inspect
+
+    anthropic = pytest.importorskip("anthropic")
+    accepted = inspect.signature(anthropic.resources.messages.Messages.create).parameters
+    client = FakeClient([fake_reply_text])
+    cl.classify(clauses, rules, client=client)
+    unknown = set(client.calls[0]) - set(accepted)
+    assert not unknown, f"Messages.create() would reject: {sorted(unknown)}"

@@ -155,7 +155,6 @@ def run_once(client=None, model: str | None = None, pdf_path=PDF_PATH, rules_pat
         "meta": {
             "model_requested": ai.model_requested,
             "model_served": ai.model_served,
-            "temperature": ai.temperature,
             "stop_reason": ai.stop_reason,
             "usage": ai.usage,
             "clauses_sent": len(clauses),
@@ -174,8 +173,7 @@ def _ids(ids: list[str], key_by_id: dict) -> str:
 def format_report(run_no: int, total_runs: int, run: dict, s: dict, key_by_id: dict) -> str:
     m = run["meta"]
     lines = [
-        f"Run {run_no} of {total_runs}  model: {m['model_served'] or m['model_requested']}"
-        f"  temperature: {m['temperature']}",
+        f"Run {run_no} of {total_runs}  model: {m['model_served'] or m['model_requested']}",
         f"  AI findings: {m['ai_findings']}  accepted: {len(run['accepted'])}"
         f"  rejected by verify: {len(run['rejected'])}",
         f"  Risky clauses found:          {len(s['risky_found'])} / {s['risky_total']}"
