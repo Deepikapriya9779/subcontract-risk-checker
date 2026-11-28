@@ -22,7 +22,11 @@
 #   default_severity      high / medium / low (before looking at the details)
 #   signals               words and phrases that usually show up in this clause
 #   fair_alternative      suggested fallback wording to propose instead
-#   source_url            one public source to check the rule against
+#   source_url            one public source to check the rule against, or null
+#                         when no Nevada statute was found (see "basis" in notes).
+#                         Only sources that govern private construction
+#                         contracts in Nevada are cited.
+#   source_scope          optional label limiting what the source applies to
 #   additional_sources    optional extra public sources (also unverified)
 #   source_verified       always false until the project owner checks it
 #   notes                 limits, doubts and things to double-check
@@ -146,20 +150,23 @@ rules:
       Subcontractor or anyone working for Subcontractor. Subcontractor has no
       duty to indemnify any party for that party's own negligence.
     source_url: "https://www.leg.state.nv.us/NRS/NRS-040.html#NRS040Sec693"
-    additional_sources:
-      - "https://www.jdsupra.com/legalnews/under-construction-june-2013-nevada-i-48227/"
+    source_scope: "applies to residential construction only; sample project is commercial"
     source_verified: false
     notes: >-
-      I am least sure about this rule's source. Mirror text of NRS 40.693
-      appears to limit indemnity and defense duties that a "controlling party"
-      can impose on subcontractors, but ONLY for residential construction
-      (contracts entered into on or after February 24, 2015). The sample
-      project is a commercial office building, so that statute may not apply to
-      it. For commercial work, a 2013 law-firm article describes Nevada case
-      law requiring the indemnity clause to mention the indemnitee's own
-      negligence expressly before it covers that negligence; it says there was
-      no general statutory ban at that time. The article predates 2015. Check
-      the current text and any newer cases.
+      SOURCE LIMIT: NRS 40.693 applies to residential construction only; the
+      sample project is commercial, so this statute does not decide the sample
+      clause. Mirror text of NRS 40.693 appears to limit indemnity and defense
+      duties that a "controlling party" can impose on subcontractors in
+      residential construction contracts entered into on or after February 24,
+      2015. COMMERCIAL POSITION UNCONFIRMED: I found no Nevada statute on
+      indemnity in commercial construction subcontracts. A 2013 law-firm
+      article (lead only, not a source of law:
+      https://www.jdsupra.com/legalnews/under-construction-june-2013-nevada-i-48227/)
+      described Nevada case law requiring an indemnity clause to mention the
+      indemnitee's own negligence expressly before it covers that negligence.
+      That article predates 2015 and I did not read the cases. The commercial
+      position must be checked by a person before this rule is relied on for
+      commercial projects.
 
   - id: no_damages_for_delay
     name: No damages for delay
@@ -229,19 +236,16 @@ rules:
       rise to it, or within any longer period Contractor has under the Prime
       Contract, whichever is longer. Late notice bars a claim only to the
       extent Contractor shows it was actually harmed by the delay in notice.
-    source_url: "https://www.acquisition.gov/far/52.243-1"
+    source_url: null
     source_verified: false
     notes: >-
-      I did not find a Nevada statute that sets a minimum notice period for
-      private construction claims. The source is the federal changes clause
-      (FAR 52.243-1), which search results show gives the contractor 30 days
-      from receiving a written change order to assert a right to an
-      adjustment. It is cited only as a public benchmark for what a "normal"
-      period looks like; federal acquisition rules do not govern a private
-      Nevada subcontract. The severity "high" reflects how often such clauses
-      cost subs money, not a legal rule. What counts as "too short" is a
-      judgment call; the checker should treat under about 7 days as a strong
-      signal.
+      basis: general industry practice; no Nevada statute found. I did not find
+      a Nevada statute that sets a minimum notice period for claims under
+      private construction subcontracts, so no source is cited. The severity
+      "high" reflects how often such clauses cost subs money, not a legal rule.
+      What counts as "too short" is a judgment call; the checker should treat
+      under about 7 days as a strong signal. The 21-day period in the
+      fair_alternative is a negotiating suggestion, not a legal requirement.
 
   - id: change_order_only_signed
     name: Changes paid only by signed change order
@@ -270,15 +274,13 @@ rules:
       pay Subcontractor for that work at its reasonable cost plus an agreed
       markup, and any disagreement about price shall not delay payment of the
       undisputed amount.
-    source_url: "https://www.acquisition.gov/far/subpart-43.2"
+    source_url: null
     source_verified: false
     notes: >-
-      Requiring change orders in writing is normal and not unfair by itself.
-      The risk is a clause that combines "signed change order only" with "no
-      payment for directed work". The source is the federal change-order
-      subpart (FAR 43.2), cited only as a public example of how a written
-      change-order process works; it does not govern private Nevada contracts.
-      I did not find a Nevada statute on this point. This rule is NOT planted
+      basis: general industry practice; no Nevada statute found. Requiring
+      change orders in writing is normal and not unfair by itself. The risk is
+      a clause that combines "signed change order only" with "no payment for
+      directed work". No source is cited. This rule is NOT planted
       in the sample subcontract as a risky clause; a FAIR change-order clause
       is planted instead, to test that the checker does not flag fair wording.
 
@@ -386,15 +388,14 @@ rules:
       performed, materials ordered or delivered that cannot be returned,
       reasonable demobilization and termination costs, and a reasonable
       overhead and profit on work performed.
-    source_url: "https://www.acquisition.gov/far/52.249-2"
+    source_url: null
     source_verified: false
     notes: >-
-      Cited as a public federal example (FAR 52.249-2, termination for
-      convenience in fixed-price contracts) of what a structured termination
-      settlement covers, such as payment for completed work and certain costs.
-      It does not govern private Nevada contracts, and I only saw fragments of
-      the clause in search results. I did not find a Nevada statute on
-      termination for convenience. This rule is NOT planted in the sample
+      basis: general industry practice; no Nevada statute found. I did not find
+      a Nevada statute on termination for convenience in private construction
+      subcontracts, so no source is cited. The payment items in the
+      fair_alternative are a negotiating suggestion, not a legal requirement.
+      This rule is NOT planted in the sample
       subcontract (the sample has no termination-for-convenience clause).
 
   - id: venue_and_attorney_fees

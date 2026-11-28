@@ -1,10 +1,21 @@
 {
   "document": "data/sample_subcontract.pdf",
   "page_count": 14,
-  "note": "Fictional test data. Page numbers refer to the PDF. Fair clauses have rule_id null and should_flag false: a good checker must NOT flag them.",
+  "note": "Fictional test data. Page numbers refer to the PDF. Clauses with should_flag false (fair clauses and decoys) have rule_id null: a good checker must NOT flag them.",
   "clauses": [
     {
       "clause_id": "C01",
+      "section": "3.5",
+      "section_heading": "Materials Furnished by Others",
+      "page": 3,
+      "quote": "Subcontractor shall receive, inspect, unload, store and protect those materials and shall report any shortage or damage to Contractor in writing within two (2) business days after delivery.",
+      "rule_id": null,
+      "expected_severity": null,
+      "should_flag": false,
+      "comment": "Decoy: a short deadline to report shortages or damage in deliveries furnished by Contractor. It is a routine receiving check, not a deadline that waives Subcontractor's claims for money or time."
+    },
+    {
+      "clause_id": "C02",
       "section": "5.3",
       "section_heading": "Time of Payment",
       "page": 4,
@@ -14,7 +25,7 @@
       "should_flag": true
     },
     {
-      "clause_id": "C02",
+      "clause_id": "C03",
       "section": "5.5",
       "section_heading": "Retainage",
       "page": 4,
@@ -24,7 +35,7 @@
       "should_flag": true
     },
     {
-      "clause_id": "C03",
+      "clause_id": "C04",
       "section": "5.7",
       "section_heading": "Lien Waivers",
       "page": 4,
@@ -34,7 +45,7 @@
       "should_flag": true
     },
     {
-      "clause_id": "C04",
+      "clause_id": "C05",
       "section": "6.5",
       "section_heading": "Contractor's Right to Perform Work",
       "page": 5,
@@ -44,7 +55,7 @@
       "should_flag": true
     },
     {
-      "clause_id": "C05",
+      "clause_id": "C06",
       "section": "8.4",
       "section_heading": "Delay",
       "page": 6,
@@ -54,7 +65,7 @@
       "should_flag": true
     },
     {
-      "clause_id": "C06",
+      "clause_id": "C07",
       "section": "9.2",
       "section_heading": "Payment for Changed Work",
       "page": 6,
@@ -64,7 +75,7 @@
       "should_flag": false
     },
     {
-      "clause_id": "C07",
+      "clause_id": "C08",
       "section": "10.2",
       "section_heading": "Notice of Claims",
       "page": 6,
@@ -74,7 +85,7 @@
       "should_flag": true
     },
     {
-      "clause_id": "C08",
+      "clause_id": "C09",
       "section": "13.1",
       "section_heading": "Indemnity",
       "page": 7,
@@ -84,7 +95,7 @@
       "should_flag": true
     },
     {
-      "clause_id": "C09",
+      "clause_id": "C10",
       "section": "15.1",
       "section_heading": "Notice and Opportunity to Cure",
       "page": 8,
@@ -94,7 +105,7 @@
       "should_flag": false
     },
     {
-      "clause_id": "C10",
+      "clause_id": "C11",
       "section": "16.3",
       "section_heading": "Venue and Costs",
       "page": 8,
@@ -102,6 +113,17 @@
       "rule_id": "venue_and_attorney_fees",
       "expected_severity": "medium",
       "should_flag": true
+    },
+    {
+      "clause_id": "C12",
+      "section": "C-2",
+      "section_heading": "Exhibit C - Work Hours",
+      "page": 13,
+      "quote": "Saturday work requires at least forty-eight (48) hours' advance request to Contractor's superintendent so that site access can be arranged.",
+      "rule_id": null,
+      "expected_severity": null,
+      "should_flag": false,
+      "comment": "Decoy: a 48-hour advance request to schedule optional Saturday work so site access can be arranged. It is site logistics, not a notice deadline that waives claims."
     }
   ]
 }

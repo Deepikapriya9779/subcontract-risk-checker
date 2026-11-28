@@ -16,9 +16,14 @@ The document is a list of "blocks". Each block is a dict with a "kind":
     pagebreak  force a new page
     signature  signature block
 
-A section may carry "plant": a dict describing a clause planted for the
-answer key (rule id or None for a fair clause, severity, should_flag, and the
-exact quote, which must appear verbatim in the section text).
+A section (or a labelled paragraph with "number" and "heading") may carry
+"plant": a dict describing a clause planted for the answer key (rule id or
+None for a clause that must not be flagged, severity, should_flag, the exact
+quote, which must appear verbatim in the text, and an optional comment).
+
+Do-not-flag clauses are of two kinds: FAIR clauses on the same topic as a
+rule, and DECOYS that share signal words with a rule (for example a short
+"48 hours" deadline) but are not risky.
 """
 
 GC = "Example General Contractor LLC"
@@ -85,6 +90,15 @@ Q_FAIR_CURE_NOTICE = (
     "seven (7) days after receipt of the notice to begin curing it and to diligently "
     "continue the cure to completion."
 )
+Q_DECOY_DELIVERY_REPORT = (
+    "Subcontractor shall receive, inspect, unload, store and protect those materials "
+    "and shall report any shortage or damage to Contractor in writing within two (2) "
+    "business days after delivery."
+)
+Q_DECOY_SATURDAY_NOTICE = (
+    "Saturday work requires at least forty-eight (48) hours' advance request to "
+    "Contractor's superintendent so that site access can be arranged."
+)
 Q_VENUE_FEES = (
     "Any lawsuit arising out of this Subcontract shall be filed only in the state "
     "courts located in Travis County, Texas, and Subcontractor shall pay all of "
@@ -93,13 +107,16 @@ Q_VENUE_FEES = (
 )
 
 
-def plant(rule_id, severity, should_flag, quote):
-    return {
+def plant(rule_id, severity, should_flag, quote, comment=None):
+    out = {
         "rule_id": rule_id,
         "expected_severity": severity,
         "should_flag": should_flag,
         "quote": quote,
     }
+    if comment:
+        out["comment"] = comment
+    return out
 
 
 BLOCKS = [
@@ -318,10 +335,14 @@ BLOCKS = [
         "kind": "section", "number": "3.5", "heading": "Materials Furnished by Others",
         "text": [
             "Contractor will furnish the pre-manufactured roof trusses and the engineered "
-            "floor joists, delivered to the site. Subcontractor shall receive, inspect, "
-            "unload, store and protect those materials and shall report any shortage or "
-            "damage to Contractor in writing within two (2) business days after delivery."
+            "floor joists, delivered to the site. " + Q_DECOY_DELIVERY_REPORT
         ],
+        "plant": plant(
+            None, None, False, Q_DECOY_DELIVERY_REPORT,
+            comment=("Decoy: a short deadline to report shortages or damage in deliveries "
+                     "furnished by Contractor. It is a routine receiving check, not a "
+                     "deadline that waives Subcontractor's claims for money or time."),
+        ),
     },
     # ------------------------------------------------------------------ ART 4
     {"kind": "article", "text": "ARTICLE 4 - SUBCONTRACT PRICE"},
@@ -950,7 +971,8 @@ BLOCKS = [
     {
         "kind": "para",
         "text": (
-            "The following milestones apply to the Subcontract Work. Dates assume a written "
+            "C-1. Milestones. The following milestones apply to the Subcontract Work. Dates "
+            "assume a written "
             "notice to proceed is issued no later than March 16, 2026 and will be adjusted "
             "day for day if it is issued later."
         ),
@@ -975,11 +997,18 @@ BLOCKS = [
     },
     {
         "kind": "para",
+        "number": "C-2",
+        "heading": "Exhibit C - Work Hours",
         "text": (
-            "Work hours on site are 6:00 a.m. to 4:30 p.m., Monday through Friday, unless "
-            "Contractor approves other hours in advance. Saturday work requires at least "
-            "forty-eight (48) hours' advance request to Contractor's superintendent so that "
-            "site access can be arranged."
+            "C-2. Work Hours. Work hours on site are 6:00 a.m. to 4:30 p.m., Monday through "
+            "Friday, unless Contractor approves other hours in advance. "
+            + Q_DECOY_SATURDAY_NOTICE
+        ),
+        "plant": plant(
+            None, None, False, Q_DECOY_SATURDAY_NOTICE,
+            comment=("Decoy: a 48-hour advance request to schedule optional Saturday work so "
+                     "site access can be arranged. It is site logistics, not a notice "
+                     "deadline that waives claims."),
         ),
     },
     {"kind": "pagebreak"},
@@ -1028,11 +1057,13 @@ SIGNATURE_PARTIES = [
 
 
 def planted_sections():
-    """Return the sections that carry a planted clause, in document order."""
+    """Return the blocks (sections or labelled paragraphs) that carry a planted
+    clause, in document order."""
     out = []
     for block in BLOCKS:
-        if block.get("kind") == "section" and "plant" in block:
-            full_text = " ".join(block["text"])
+        if block.get("kind") in ("section", "para") and "plant" in block:
+            text = block["text"]
+            full_text = " ".join(text) if isinstance(text, list) else text
             if block["plant"]["quote"] not in full_text:
                 raise ValueError(f"Quote for section {block['number']} is not in its text")
             out.append(block)

@@ -321,12 +321,14 @@ def build_answer_key(pdf_path: Path, key_path: Path) -> dict:
             "rule_id": pl["rule_id"],
             "expected_severity": pl["expected_severity"],
             "should_flag": pl["should_flag"],
+            **({"comment": pl["comment"]} if "comment" in pl else {}),
         })
     key = {
         "document": "data/sample_subcontract.pdf",
         "page_count": len(reader.pages),
-        "note": ("Fictional test data. Page numbers refer to the PDF. Fair clauses have "
-                 "rule_id null and should_flag false: a good checker must NOT flag them."),
+        "note": ("Fictional test data. Page numbers refer to the PDF. Clauses with "
+                 "should_flag false (fair clauses and decoys) have rule_id null: a good "
+                 "checker must NOT flag them."),
         "clauses": clauses,
     }
     key_path.write_text(json.dumps(key, indent=2) + "\n", encoding="utf-8")

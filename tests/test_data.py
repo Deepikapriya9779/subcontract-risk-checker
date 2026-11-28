@@ -26,11 +26,18 @@ REQUIRED_RULE_FIELDS = {
     "default_severity": str,
     "signals": list,
     "fair_alternative": str,
-    "source_url": str,
     "source_verified": bool,
     "notes": str,
 }
 SEVERITIES = {"high", "medium", "low"}
+NO_STATUTE_BASIS = "basis: general industry practice; no Nevada statute found"
+RESIDENTIAL_ONLY_LABEL = "applies to residential construction only; sample project is commercial"
+# Rules that cite no source because no Nevada statute was found.
+RULES_WITHOUT_SOURCE = {"short_claim_notice", "change_order_only_signed", "termination_for_convenience"}
+# Federal acquisition rules govern federal contracts only, not private Nevada subcontracts.
+DISALLOWED_SOURCE_HOSTS = ("acquisition.gov", "ecfr.gov")
+EXPECTED_FLAG = 8
+EXPECTED_NO_FLAG = 4
 REQUIRED_KEY_FIELDS = {"section", "page", "quote", "rule_id", "expected_severity", "should_flag"}
 
 
@@ -88,11 +95,41 @@ def test_no_rule_marked_verified(rules):
         assert rule["source_verified"] is False, rule["id"]
 
 
-def test_source_urls_look_public(rules):
+def test_source_url_present_or_null_with_basis(rules):
     for rule in rules:
-        assert rule["source_url"].startswith("https://"), rule["id"]
+        assert "source_url" in rule, rule["id"]
+        url = rule["source_url"]
+        if url is None:
+            assert NO_STATUTE_BASIS in rule["notes"], rule["id"]
+            assert not rule.get("additional_sources"), rule["id"]
+        else:
+            assert isinstance(url, str) and url.startswith("https://"), rule["id"]
         for extra in rule.get("additional_sources", []):
             assert extra.startswith("https://"), rule["id"]
+
+
+def test_rules_without_nevada_statute_have_null_source(rules):
+    by_id = {r["id"]: r for r in rules}
+    for rule_id in RULES_WITHOUT_SOURCE:
+        assert by_id[rule_id]["source_url"] is None, rule_id
+        assert NO_STATUTE_BASIS in by_id[rule_id]["notes"], rule_id
+
+
+def test_no_federal_acquisition_citations(rules):
+    for rule in rules:
+        cited = [rule["source_url"] or ""] + list(rule.get("additional_sources", []))
+        text = " ".join(cited + [rule["notes"]])
+        for host in DISALLOWED_SOURCE_HOSTS:
+            assert host not in text, f"{rule['id']} cites {host}"
+
+
+def test_indemnity_source_labelled_residential_only(rules):
+    rule = {r["id"]: r for r in rules}["broad_form_indemnity"]
+    if rule["source_url"] and "NRS-040" in rule["source_url"]:
+        assert rule.get("source_scope") == RESIDENTIAL_ONLY_LABEL
+        assert "residential construction only" in rule["notes"]
+    assert "unconfirmed" in rule["notes"].lower()
+    assert "checked by a person" in rule["notes"]
 
 
 def test_signals_are_nonempty_strings(rules):
@@ -128,20 +165,29 @@ def test_docx_contains_every_quote(key):
 
 # ---------------------------------------------------------------- answer key
 
-def test_answer_key_has_ten_clauses_with_fields(key):
-    assert len(key["clauses"]) == 10
+def test_answer_key_has_twelve_clauses_with_fields(key):
+    assert len(key["clauses"]) == EXPECTED_FLAG + EXPECTED_NO_FLAG
     for clause in key["clauses"]:
         missing = REQUIRED_KEY_FIELDS - clause.keys()
         assert not missing, f"{clause.get('section')} missing {missing}"
 
 
-def test_exactly_eight_flag_and_two_fair(key):
+def test_exactly_eight_flag_and_four_do_not_flag(key):
     flags = [c["should_flag"] for c in key["clauses"]]
-    assert flags.count(True) == 8
-    assert flags.count(False) == 2
+    assert flags.count(True) == EXPECTED_FLAG
+    assert flags.count(False) == EXPECTED_NO_FLAG
 
 
-def test_fair_clauses_have_null_rule(key):
+def test_decoys_are_in_key(key):
+    by_section = {c["section"]: c for c in key["clauses"]}
+    for section, phrase in (("3.5", "two (2) business days"), ("C-2", "forty-eight (48) hours'")):
+        assert section in by_section, section
+        assert by_section[section]["should_flag"] is False
+        assert by_section[section]["rule_id"] is None
+        assert phrase in by_section[section]["quote"]
+
+
+def test_do_not_flag_clauses_have_null_rule(key):
     for clause in key["clauses"]:
         if clause["should_flag"]:
             assert clause["rule_id"] is not None
@@ -153,7 +199,7 @@ def test_fair_clauses_have_null_rule(key):
 
 def test_flagged_clauses_use_different_rules(key):
     ids = [c["rule_id"] for c in key["clauses"] if c["should_flag"]]
-    assert len(ids) == len(set(ids)) == 8
+    assert len(ids) == len(set(ids)) == EXPECTED_FLAG
 
 
 def test_every_key_rule_id_exists_in_rules(key, rules):
@@ -182,4 +228,5 @@ def test_quote_appears_on_only_one_page(key, pdf_pages):
 
 def test_section_number_on_stated_page(key, pdf_pages):
     for clause in key["clauses"]:
-        assert f"{clause['section']} " in pdf_pages[clause["page"] - 1], clause["section"]
+        pattern = re.escape(clause["section"]) + r"[ .]"
+        assert re.search(pattern, pdf_pages[clause["page"] - 1]), clause["section"]

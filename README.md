@@ -16,10 +16,10 @@ called** anywhere in this milestone.
 
 | Path | What it is |
 | --- | --- |
-| `data/rules.yaml` | 10 rules describing clauses that are often risky for subcontractors, each with a public source to check against (all marked `source_verified: false`) |
+| `data/rules.yaml` | 10 rules describing clauses that are often risky for subcontractors. 7 cite a public Nevada source to check against; 3 have `source_url: null` because no Nevada statute was found. All are marked `source_verified: false` |
 | `data/sample_subcontract.pdf` | An invented 14-page framing subcontract, with page numbers |
 | `data/sample_subcontract.docx` | The same contract as a Word file (its page breaks may differ from the PDF) |
-| `data/answer_key.json` | The 10 planted clauses: 8 risky ones a checker should flag, and 2 fair ones it should **not** flag |
+| `data/answer_key.json` | The 12 planted clauses: 8 risky ones a checker should flag, and 4 it should **not** flag (2 fair clauses and 2 decoys that share warning words but are not risky) |
 | `src/sample_contract_content.py` | The text of the sample contract |
 | `src/build_sample_data.py` | Rebuilds the PDF, DOCX and answer key |
 | `tests/test_data.py` | Checks the rules, the documents and the answer key |
@@ -72,9 +72,12 @@ pytest -v
 
 Each rule cites one public source (and sometimes extra ones). Nevada sources
 are preferred: Nevada Revised Statutes (NRS) chapter 624 (contractors) and
-chapter 108 (liens) on leg.state.nv.us. Where no Nevada statute was found,
-a public federal rule (FAR, at acquisition.gov) is cited only as an example of
-common practice; it does not govern private Nevada contracts.
+chapter 108 (liens) on leg.state.nv.us. Only sources that govern private
+construction contracts in Nevada are cited. Where no Nevada statute was found,
+`source_url` is `null` and the notes say
+"basis: general industry practice; no Nevada statute found". The indemnity
+rule cites NRS 40.693 with the label "applies to residential construction
+only; sample project is commercial" (`source_scope`).
 
 **No source has been verified yet.** Every rule carries
 `source_verified: false` until a person checks it against the actual source.
