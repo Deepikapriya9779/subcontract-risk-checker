@@ -16,7 +16,7 @@ called** anywhere in this milestone.
 
 | Path | What it is |
 | --- | --- |
-| `data/rules.yaml` | 10 rules describing clauses that are often risky for subcontractors. 7 cite a public Nevada source to check against; 3 have `source_url: null` because no Nevada statute was found. All are marked `source_verified: false` |
+| `data/rules.yaml` | 10 rules describing clauses that are often risky for subcontractors. 7 cite a public Nevada source to check against; 3 have `source_url: null` because no Nevada statute was found. 2 are marked `source_verified: true` (signed off by the project owner); the rest are `false` |
 | `data/sample_subcontract.pdf` | An invented 14-page framing subcontract, with page numbers |
 | `data/sample_subcontract.docx` | The same contract as a Word file (its page breaks may differ from the PDF) |
 | `data/answer_key.json` | The 12 planted clauses: 8 risky ones a checker should flag, and 4 it should **not** flag (2 fair clauses and 2 decoys that share warning words but are not risky) |
@@ -85,9 +85,10 @@ Each rule also has `source_citation` (the exact subsection), `verified_notes`
 (what the statute does and does not support, from the project owner's reading
 of the official leg.state.nv.us pages) and `fair_alternative_basis` (which parts
 of the suggested wording rest on a statute and which are a fairness ask or
-industry practice). All rules stay `source_verified: false` until final
-sign-off.
+industry practice).
 
-**No source has been verified yet.** Every rule carries
-`source_verified: false` until a person checks it against the actual source.
+**Verification status.** Only `no_damages_for_delay` and
+`unconditional_lien_waiver_before_payment` are `source_verified: true`, after
+the project owner checked them against the official statutes. Every other rule
+stays `source_verified: false` until a person signs it off.
 The `notes` field of each rule says what is uncertain.

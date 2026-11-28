@@ -5,8 +5,9 @@
 #
 # IMPORTANT
 # - This is not legal advice. Rules are starting points for a human review.
-# - Every rule stays source_verified: false until the project owner's final
-#   sign-off. The project owner has read the cited statutes on the official
+# - source_verified is true only for rules the project owner has signed off
+#   (no_damages_for_delay, unconditional_lien_waiver_before_payment); all
+#   others stay false until sign-off. The project owner has read the cited statutes on the official
 #   leg.state.nv.us pages; what those statutes do and do not support is
 #   summarised in each rule's verified_notes field.
 #
@@ -28,7 +29,7 @@
 #   source_citation         the exact section/subsection cited, or null
 #   source_scope            optional label limiting what the source applies to
 #   additional_sources      optional extra Nevada statutes (same rule as source_url)
-#   source_verified         false until the project owner's final sign-off
+#   source_verified         true only after the project owner's sign-off
 #   verified_notes          what the statute does and does not support, from
 #                           the project owner's reading of the official page
 #   notes                   limits, doubts and things to double-check
@@ -234,7 +235,7 @@ rules:
     source_citation: "NRS 624.628(3)(c)"
     additional_sources:
       - "https://www.leg.state.nv.us/NRS/NRS-108.html#NRS108Sec2453"
-    source_verified: false
+    source_verified: true
     verified_notes: >-
       Supports: under NRS 624.628(3)(c), a provision requiring a lower-tiered
       subcontractor to waive claims for "delay, acceleration, disruption or an
@@ -433,7 +434,7 @@ rules:
     source_citation: "NRS 108.2457(2); NRS 108.2457(5)(b)"
     additional_sources:
       - "https://www.leg.state.nv.us/NRS/NRS-108.html#NRS108Sec2453"
-    source_verified: false
+    source_verified: true
     verified_notes: >-
       Supports: under NRS 108.2457(2), a lien waiver is not enforceable unless
       it uses the statutory form and "the lien claimant received payment ...

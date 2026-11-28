@@ -94,9 +94,21 @@ def test_rule_severity_values(rules):
         assert rule["default_severity"] in SEVERITIES, rule["id"]
 
 
-def test_no_rule_marked_verified(rules):
+# Only rules the project owner has signed off may be marked verified.
+VERIFIED_RULES = {"no_damages_for_delay", "unconditional_lien_waiver_before_payment"}
+
+
+def test_only_signed_off_rules_marked_verified(rules):
     for rule in rules:
-        assert rule["source_verified"] is False, rule["id"]
+        expected = rule["id"] in VERIFIED_RULES
+        assert rule["source_verified"] is expected, rule["id"]
+
+
+def test_verified_rules_cite_a_statute(rules):
+    for rule in rules:
+        if rule["source_verified"]:
+            assert rule["source_url"] is not None, rule["id"]
+            assert rule["source_citation"], rule["id"]
 
 
 def test_source_url_present_or_null_with_basis(rules):
