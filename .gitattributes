@@ -1,0 +1,5 @@
+# Store these byte-for-byte: no line-ending conversion, no text diff/merge.
+# Without this, core.autocrlf on Windows rewrites LF bytes inside the PDF,
+# which breaks its xref offsets (pypdf: "incorrect startxref pointer").
+*.pdf binary
+*.docx binary

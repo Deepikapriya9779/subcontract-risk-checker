@@ -9,10 +9,25 @@ and section, explain each one in plain English, and suggest fairer wording.
 > and change over time. Before signing a contract, have it reviewed by a
 > licensed attorney in the state where the project is located.
 
-## Status: milestone M1 of 4 (sample data and rule list)
+## Status: milestone M2 of 4 (the clause finder)
 
-M1 contains only data and tests. There is no checker yet and **no AI API is
-called** anywhere in this milestone.
+M2 adds the clause finder and a way to measure it. There is no screen yet.
+
+The AI's job is kept small. Code does everything that can be checked:
+
+| Step | File | AI? | What it does |
+| --- | --- | --- | --- |
+| 1 | `src/extract.py` | no | Reads the PDF page by page with pypdf and splits it into clauses by section number (`5.3`, `C-2`), keeping the section, heading and page(s) of each. Repeating headers/footers are removed. |
+| 2 | `src/classify.py` | yes | One Claude API call with all clauses and the rules. Returns JSON only: for each risky clause, `section`, `rule_id`, an exact `quote`, a one-sentence `reason` and `confidence` (high/medium/low). |
+| 3 | `src/verify.py` | no | Rejects findings whose quote is not word for word in that section, whose `rule_id` is not in `rules.yaml`, whose section does not exist, or that repeat an accepted finding, and logs why. Severity comes from `rules.yaml`, never from the AI. The page comes from the PDF. Low confidence becomes `unsure: have a person check`. |
+| 4 | `src/evaluate.py` | runs 1-3 | Scores the findings against `data/answer_key.json`. `--runs 3` runs everything 3 times and lists which findings were the same every time. |
+
+Only the rule fields needed to recognise a clause (`id`, `name`,
+`plain_meaning`, `why_it_hurts_the_sub`, `signals`) are sent to the AI.
+Severity, sources and `notes` are not sent: the notes name the sample
+contract's section numbers, which would give away the answer key.
+
+M1 files:
 
 | Path | What it is |
 | --- | --- |
@@ -44,11 +59,35 @@ Rebuild the sample documents and the answer key (optional, they are committed):
 python src/build_sample_data.py
 ```
 
-Run the tests:
+Run the unit tests (they never call the API; they use a saved fake AI reply
+in `tests/fixtures/fake_ai_response.json`):
 
 ```bash
 pytest -v
 ```
+
+Run the real evaluation (calls the Claude API once per run):
+
+```bash
+export RISK_CHECKER_API_KEY=...       # or ANTHROPIC_API_KEY; never commit it; .env files are git-ignored
+export CLAUDE_MODEL=claude-sonnet-5-5 # optional, this is the default
+python -m src.evaluate --runs 3
+```
+
+It prints, for each run: risky clauses found (out of 8), fair clauses wrongly
+flagged (out of 4), wrong rule matches, section and page accuracy, flags on
+clauses the answer key does not cover, and every rejected finding with its
+reason. With `--runs 3` it then lists which findings (section, rule, status)
+were the same in every run. Details go to `output/` (git-ignored).
+
+How findings are matched to the answer key: same section, or a quote that
+overlaps the key quote (8 or more words in a row). A risky clause counts as
+found only with the right `rule_id`; an "unsure" finding still counts, and the
+report says how many were only "unsure".
+
+Temperature: no temperature is sent, because `claude-sonnet-5-5` does not
+take one. The model's answers can therefore vary from run to run, which is why
+`--runs 3` matters: it measures how repeatable the results really are.
 
 ## Terms used in this project
 
