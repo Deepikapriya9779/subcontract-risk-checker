@@ -5,9 +5,9 @@
 #
 # IMPORTANT
 # - This is not legal advice. Rules are starting points for a human review.
-# - source_verified is true only for rules the project owner has signed off
+# - source_verified is true only for rules the author has signed off
 #   (no_damages_for_delay, unconditional_lien_waiver_before_payment); all
-#   others stay false until sign-off. The project owner has read the cited statutes on the official
+#   others stay false until sign-off. The author has read the cited statutes on the official
 #   leg.state.nv.us pages; what those statutes do and do not support is
 #   summarised in each rule's verified_notes field.
 #
@@ -31,9 +31,9 @@
 #   source_label            optional text shown as the source when source_url is
 #                           null (default: "Industry practice; no Nevada statute")
 #   additional_sources      optional extra Nevada statutes (same rule as source_url)
-#   source_verified         true only after the project owner's sign-off
+#   source_verified         true only after the author's sign-off
 #   verified_notes          what the statute does and does not support, from
-#                           the project owner's reading of the official page
+#                           the author's reading of the official page
 #   notes                   limits, doubts and things to double-check
 
 rules:

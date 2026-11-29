@@ -36,7 +36,7 @@ M1 files:
 
 | Path | What it is |
 | --- | --- |
-| `data/rules.yaml` | 10 rules describing clauses that are often risky for subcontractors. 6 cite a public Nevada source to check against; 4 have `source_url: null` because no Nevada statute was found (for indemnity: none for commercial projects). 2 are marked `source_verified: true` (signed off by the project owner); the rest are `false` |
+| `data/rules.yaml` | 10 rules describing clauses that are often risky for subcontractors. 6 cite a public Nevada source to check against; 4 have `source_url: null` because no Nevada statute was found (for indemnity: none for commercial projects). 2 are marked `source_verified: true` (signed off by the author); the rest are `false` |
 | `data/sample_subcontract.pdf` | An invented 14-page framing subcontract, with page numbers |
 | `data/sample_subcontract.docx` | The same contract as a Word file (its page breaks may differ from the PDF) |
 | `data/answer_key.json` | The 12 planted clauses: 8 risky ones a checker should flag, and 4 it should **not** flag (2 fair clauses and 2 decoys that share warning words but are not risky) |
@@ -109,13 +109,25 @@ Nevada statute and whether it is verified, i.e. checked against the official
 NRS text, or "Industry practice; no Nevada statute"). Low-confidence findings are shown apart under "Unsure: have a
 person check". The report can be downloaded as a PDF.
 
+The report has two tabs. "Overview" shows the counts (clauses read, risky
+clauses, high risk, time taken), a strip of the contract's pages coloured by
+the highest severity found on each page, a severity bar, the sources, and a
+findings table; clicking a page, a severity or a table row filters the list or
+opens that finding beside it. "All findings" has the full cards with filters
+for severity, source and a keyword search. A "Reviewed" tick box on each
+finding is a reading aid for the current session only; it is not saved.
+Everything shown is counted from the report: there is no risk score.
+
 | File | What it does |
 | --- | --- |
 | `app.py` | The Streamlit screen: password gate, choosing a contract, the check, the report |
 | `src/report.py` | Runs M2 on PDF bytes held in memory and builds the ranked report and summary line |
+| `src/dashboard.py` | Counts by severity, source and page, the summary sentence and the filters (no Streamlit import) |
+| `src/charts.py` | The page strip and severity bar (Altair), both clickable |
+| `src/ui_style.py` | Colours, the one extra CSS block (including motion, off for "reduce motion"), escaped HTML helpers |
 | `src/pdf_export.py` | Writes the report as a PDF (reportlab) |
 | `src/settings.py` | Reads secrets (st.secrets, then environment variables) and the password gate logic |
-| `.streamlit/config.toml` | 20 MB upload limit, generic error messages in the browser, no usage stats |
+| `.streamlit/config.toml` | 20 MB upload limit, generic error messages in the browser, no usage stats, and the theme (Inter font, colours) |
 | `.streamlit/secrets.example.toml` | Placeholders; copy to `.streamlit/secrets.toml` (git-ignored) |
 
 Settings, read from `.streamlit/secrets.toml` (or the Secrets box on
@@ -164,13 +176,13 @@ statute found for commercial projects", and its notes say "NRS 40.693 covers
 residential construction only; not a source for this commercial wording."
 
 Each rule also has `source_citation` (the exact subsection), `verified_notes`
-(what the statute does and does not support, from the project owner's reading
+(what the statute does and does not support, from the author's reading
 of the official leg.state.nv.us pages) and `fair_alternative_basis` (which parts
 of the suggested wording rest on a statute and which are a fairness ask or
 industry practice).
 
 **Verification status.** Only `no_damages_for_delay` and
 `unconditional_lien_waiver_before_payment` are `source_verified: true`, after
-the project owner checked them against the official statutes. Every other rule
+the author checked them against the official statutes. Every other rule
 stays `source_verified: false` until a person signs it off.
 The `notes` field of each rule says what is uncertain.

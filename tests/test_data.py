@@ -98,7 +98,7 @@ def test_rule_severity_values(rules):
         assert rule["default_severity"] in SEVERITIES, rule["id"]
 
 
-# Only rules the project owner has signed off may be marked verified.
+# Only rules the author has signed off may be marked verified.
 VERIFIED_RULES = {"no_damages_for_delay", "unconditional_lien_waiver_before_payment"}
 
 

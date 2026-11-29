@@ -110,6 +110,7 @@ class Report:
     seconds: float | None = None
     model: str | None = None
     created_at: datetime = field(default_factory=datetime.now)
+    page_count: int | None = None  # pages in the PDF (for the screen's page strip)
 
     @property
     def rejected_count(self) -> int:
@@ -157,6 +158,7 @@ class CheckResult:
     rejected: list[dict]
     model: str | None
     seconds: float
+    page_count: int | None = None
 
 
 def check_contract(
@@ -192,6 +194,7 @@ def check_contract(
         rejected=checked.rejected,
         model=ai.model_served or ai.model_requested,
         seconds=time.perf_counter() - started,
+        page_count=len(pages),
     )
 
 
@@ -244,6 +247,7 @@ def build_report(
     contract_name: str,
     seconds: float | None = None,
     model: str | None = None,
+    page_count: int | None = None,
 ) -> Report:
     rules_by_id = {r["id"]: r for r in rules}
     section_order = {c.section: i for i, c in enumerate(clauses)}
@@ -266,11 +270,12 @@ def build_report(
         ],
         seconds=seconds,
         model=model,
+        page_count=page_count or max((p for c in clauses for p in [c.page, *c.pages]), default=0) or None,
     )
 
 
 def report_from_check(result: CheckResult, rules: list[dict], contract_name: str) -> Report:
     return build_report(
         result.accepted, result.rejected, result.clauses, rules, contract_name,
-        seconds=result.seconds, model=result.model,
+        seconds=result.seconds, model=result.model, page_count=result.page_count,
     )
