@@ -103,6 +103,46 @@ def test_password_required(value, path, expected):
     assert settings.password_required(None, env, path) is expected
 
 
+@pytest.mark.parametrize("path, expected", [
+    # Windows-style spellings: the check must not depend on the separator or a drive letter.
+    (r"\mount\src\subcontract-risk-checker\app.py", True),
+    (r"C:\mount\src\subcontract-risk-checker\app.py", True),  # what Path.resolve() gives on Windows
+    ("C:/mount/src/subcontract-risk-checker/app.py", True),
+    (r"C:\Users\me\subcontract-risk-checker\app.py", False),
+    (r"D:\projects\mount\src\app.py", False),                   # "mount\src" deeper down is not Cloud
+    # POSIX spellings
+    ("/mount/src/subcontract-risk-checker/app.py", True),
+    ("/mount/src/a/../subcontract-risk-checker/app.py", True),
+    ("/mount/src/../../home/me/app.py", False),                 # ".." leaves the Cloud folder
+    ("/mount/srcx/app.py", False),
+    ("/home/me/mount/src/app.py", False),
+])
+def test_cloud_path_detection_is_separator_independent(path, expected):
+    assert settings.running_on_streamlit_cloud(path) is expected
+    assert settings.password_required(None, {}, path) is expected
+
+
+def test_cloud_detection_unchanged_for_linux_paths(tmp_path):
+    """On Linux the result matches the old resolve()-based check (app.py passes a resolved path)."""
+    def old(p):
+        return str(Path(p).resolve()).replace("\\", "/").startswith(settings.CLOUD_APP_ROOT)
+
+    for p in ("/mount/src/repo/app.py", "/mount/src/repo/../other/app.py", "/home/me/repo/app.py",
+              str(tmp_path / "app.py"), str(ROOT / "app.py")):
+        if Path(p).anchor == "/":  # only meaningful where these are absolute POSIX paths
+            assert settings.running_on_streamlit_cloud(p) == old(p), p
+
+
+def test_relative_path_is_made_absolute_first(monkeypatch, tmp_path):
+    monkeypatch.chdir(tmp_path)
+    assert settings.running_on_streamlit_cloud("app.py") is False
+    # As on Windows: abspath() returns a drive-letter path with backslashes.
+    monkeypatch.setattr(settings.os.path, "abspath", lambda p: "C:\\mount\\src\\repo\\" + p)
+    assert settings.running_on_streamlit_cloud("app.py") is True
+    monkeypatch.setattr(settings.os.path, "abspath", lambda p: "C:\\Users\\me\\repo\\" + p)
+    assert settings.running_on_streamlit_cloud("app.py") is False
+
+
 def test_gate_state_not_set_up_only_when_required():
     assert settings.gate_state(None, False, required=True) == settings.GATE_NOT_SET_UP
     assert settings.gate_state(None, False, required=False) == settings.GATE_OPEN_NO_PASSWORD

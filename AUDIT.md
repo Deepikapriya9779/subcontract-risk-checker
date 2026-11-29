@@ -102,7 +102,7 @@ Changed files: `app.py`, `src/settings.py`, `src/report.py`, `src/i18n.py`,
 `src/extract.py`, `src/classify.py`, `src/verify.py`, `src/evaluate.py`,
 `data/rules.yaml`, the classification prompt.
 
-Tests added (`tests/test_audit_fixes.py`, 56 tests, no real API; the fake AI
+Tests added (`tests/test_audit_fixes.py`, 68 tests, no real API; the fake AI
 replies use the new fixtures):
 
 - B1: every requirement pinned; pandas listed.
@@ -141,4 +141,4 @@ $30); set the Anthropic Console spending limit lower for the demo (checklist ste
 
 ## 5. Test result
 
-`python -m pytest -q`: **256 passed** (200 existing + 56 new), no real API call.
+`python -m pytest -q`: **268 passed** (200 existing + 68 new), no real API call. (Cloud-path detection made separator- and drive-independent after a Windows-only failure; covered with Windows-style paths on every platform.)

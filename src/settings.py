@@ -20,6 +20,9 @@ Community Cloud), then in environment variables.
 from __future__ import annotations
 
 import hmac
+import ntpath
+import os
+import posixpath
 import re
 from collections.abc import Mapping
 from pathlib import Path
@@ -81,8 +84,25 @@ def get_password(secrets=None, environ=None) -> str | None:
     return read_setting(PASSWORD_NAME, secrets, environ)
 
 
+def _posix_form(app_path: str | Path) -> str:
+    """The path as a POSIX string, the same on every platform.
+
+    Backslashes become "/", a Windows drive ("C:") is dropped and "." / ".."
+    are collapsed as text. Path.resolve() is not used for this: on Windows it
+    puts the current drive in front ("/mount/src/app.py" -> "C:\\mount\\src\\app.py"),
+    which is why the Cloud check used to fail there. A relative path is made
+    absolute first (app.py passes an already-resolved path, so on Linux the
+    result is the same as before).
+    """
+    raw = str(app_path)
+    if not (raw.startswith(("/", "\\")) or ntpath.splitdrive(raw)[0]):
+        raw = os.path.abspath(raw)
+    _drive, rest = ntpath.splitdrive(raw.replace("\\", "/"))
+    return posixpath.normpath(rest or "/")
+
+
 def running_on_streamlit_cloud(app_path: str | Path) -> bool:
-    return str(Path(app_path).resolve()).replace("\\", "/").startswith(CLOUD_APP_ROOT)
+    return _posix_form(app_path).startswith(CLOUD_APP_ROOT)
 
 
 def password_required(secrets=None, environ=None, app_path: str | Path | None = None) -> bool:
