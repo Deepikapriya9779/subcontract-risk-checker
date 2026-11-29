@@ -137,3 +137,67 @@ def test_api_error_never_shows_the_key(monkeypatch, fake_reply_text):
     text = all_text(at)
     assert "The check failed (RuntimeError): auth failed for [hidden]" in text
     assert FAKE_KEY not in text
+
+
+# ------------------------------------------------------------------ M3 UI: Dashboard and Full report tabs
+
+def tab_text(tab) -> str:
+    parts = []
+    for kind in TEXT_ELEMENTS:
+        parts += [str(e.value) for e in tab.get(kind)]
+    parts += [str(e.label) for e in tab.get("expander")]
+    return "\n".join(parts)
+
+
+def charts_in(node) -> list:
+    return node.get("vega_lite_chart")
+
+
+def test_report_has_dashboard_then_full_report_tab(monkeypatch, fake_reply_text):
+    monkeypatch.setattr(settings, "make_client", lambda key: FakeClient([fake_reply_text]))
+    monkeypatch.setenv("RISK_CHECKER_API_KEY", FAKE_KEY)
+    at = run_sample_check(new_app())
+
+    assert [t.label for t in at.tabs] == ["[01] DASHBOARD", "[02] FULL REPORT"]
+    dashboard, full = at.tabs
+
+    # Dashboard: KPI tiles, three charts, the ranked table and the pointer to the full report.
+    dash = tab_text(dashboard)
+    for label in ("Clauses read", "Flagged", "High", "Medium", "Low", "Unsure",
+                  "Rejected by the checks", "Time taken"):
+        assert f"{label}</span>" in dash, label
+    assert '<span class="rc-value">84</span>' in dash
+    assert len(charts_in(dashboard)) == 3
+    assert "Nevada statute, not yet verified" in dash and "Industry practice; no Nevada statute" in dash
+    assert dash.count("<tr>") == 1 + 7  # header row + one row per flagged clause
+    assert dash.index("HIGH RISK") < dash.index("MEDIUM RISK")
+    assert "See Full report for the exact wording and fairer wording." in dash
+    assert "Contractor shall pay Subcontractor" not in dash  # wording lives in the full report
+    assert FAKE_KEY not in dash
+
+    # Full report: the cards, the unsure group and the rejected list, no charts.
+    report_text = tab_text(full)
+    assert len(charts_in(full)) == 0
+    assert "Unsure: have a person check" in report_text
+    assert "Section 5\\.3" in report_text and "Section 6\\.5" in report_text
+    assert any("Contractor shall pay Subcontractor the approved amount" in c.value for c in full.code)
+    assert "4 AI findings rejected by the checks" in report_text
+
+    # The notice, summary line and PDF download stay above the tabs.
+    assert "Not legal advice" in all_text(at)
+    assert len(at.get("download_button")) == 1
+
+
+def test_dashboard_empty_state_when_nothing_is_flagged(monkeypatch):
+    empty_reply = '{"findings": []}'
+    monkeypatch.setattr(settings, "make_client", lambda key: FakeClient([empty_reply]))
+    monkeypatch.setenv("RISK_CHECKER_API_KEY", FAKE_KEY)
+    at = run_sample_check(new_app())
+
+    dashboard, full = at.tabs
+    assert len(charts_in(at)) == 0  # no empty charts anywhere
+    dash = tab_text(dashboard)
+    assert "Nothing flagged" in dash
+    assert "That does not mean the contract is safe." in dash
+    assert "<table" not in dash
+    assert "That does not mean the contract is safe." in tab_text(full)

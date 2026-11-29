@@ -12,3 +12,25 @@ toolbarMode = "viewer"
 
 [browser]
 gatherUsageStats = false
+
+[theme]
+# "Technical blueprint on paper": light only, neutral paper and ink, one orange
+# accent used as a signal (primary button, HIGH RISK, active tab). Square
+# corners, 1px hairline borders. Extra CSS is in src/ui_style.py.
+base = "light"
+primaryColor = "#FA3600"
+backgroundColor = "#F2F2F1"
+secondaryBackgroundColor = "#E9E9E7"
+textColor = "#282828"
+linkColor = "#282828"
+borderColor = "#B3B3AF"
+showWidgetBorder = true
+baseRadius = "none"
+buttonRadius = "none"
+font = "Inter Tight:https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap"
+codeFont = "JetBrains Mono:https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap"
+codeBackgroundColor = "#E9E9E7"
+headingFontWeights = [600, 600, 600, 600, 600, 600]
+headingFontSizes = ["2.75rem", "1.6rem", "1.35rem", "1.1rem", "1rem", "0.9rem"]
+dataframeHeaderBackgroundColor = "#F2F2F1"
+grayColor = "#72726F"

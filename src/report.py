@@ -110,6 +110,7 @@ class Report:
     seconds: float | None = None
     model: str | None = None
     created_at: datetime = field(default_factory=datetime.now)
+    page_count: int | None = None  # last page any clause is on (for the dashboard's page axis)
 
     @property
     def rejected_count(self) -> int:
@@ -266,6 +267,7 @@ def build_report(
         ],
         seconds=seconds,
         model=model,
+        page_count=max((max([c.page, *c.pages]) for c in clauses), default=None),
     )
 
 

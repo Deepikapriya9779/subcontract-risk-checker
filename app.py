@@ -19,8 +19,10 @@ from pathlib import Path
 
 import streamlit as st
 
-from src import settings
+from src import charts, settings
+from src import ui_style as ui
 from src.classify import ClassifyError, load_rules
+from src.dashboard import build_dashboard_data
 from src.pdf_export import APP_TITLE, DISCLAIMER, report_to_pdf
 from src.report import (
     FEW_SECTIONS_WARNING,
@@ -36,7 +38,7 @@ SAMPLE_PDF = ROOT / "data" / "sample_subcontract.pdf"
 RULES_PATH = ROOT / "data" / "rules.yaml"
 SAMPLE_NAME = "Sample subcontract (invented example)"
 WRONG_PASSWORD_DELAY_SECONDS = 1.0
-BADGE_COLOUR = {"high": "red", "medium": "orange", "low": "blue"}
+TAB_LABELS = ["[01] DASHBOARD", "[02] FULL REPORT"]
 _MD_SPECIAL = re.compile(r"([\\`*_{}\[\]()#+\-.!|>~$:<])")
 
 
@@ -60,14 +62,20 @@ def secrets():
 
 # ------------------------------------------------------------------ header and gate
 
+def html(snippet: str) -> None:
+    """Show HTML built by src/ui_style.py (all text in it is already escaped)."""
+    st.markdown(snippet, unsafe_allow_html=True)
+
+
 def header() -> None:
-    st.title(APP_TITLE)
-    st.write(
+    html(ui.eyebrow("[00] Contract reading aid for subcontractors", "Nevada sources"))
+    st.title(APP_TITLE, anchor=False)
+    html(ui.intro(
         "For subcontractors: upload a general contractor's subcontract before you sign it, "
         "and get a ranked list of risky clauses with the exact wording, why it hurts you, "
         "fairer wording to ask for, and the Nevada source where there is one."
-    )
-    st.error(f"**{DISCLAIMER}**", icon=":material/gavel:")
+    ))
+    html(ui.notice(DISCLAIMER))
 
 
 def password_gate() -> None:
@@ -115,13 +123,13 @@ def _use_sample() -> None:
 
 
 def choose_contract() -> tuple[str, bytes] | None:
-    st.subheader("1. Choose a contract")
+    html(ui.section_head(1, "Choose a contract"))
     uploaded = st.file_uploader(
         "Upload a PDF subcontract", type=["pdf"], on_change=_on_upload,
         key=f"upload_{st.session_state.get('uploader_key', 0)}",
         help="The file is read in memory only. It is not saved and is gone when you close the page.",
     )
-    st.button("Use the sample contract", on_click=_use_sample,
+    st.button("Use the sample contract", on_click=_use_sample, key="sample_btn",
               help="A 14-page invented framing subcontract with planted risky clauses.")
 
     if uploaded is not None:
@@ -170,15 +178,9 @@ def run_check(name: str, pdf_bytes: bytes) -> None:
 
 # ------------------------------------------------------------------ report
 
-def badge(item: ReportItem) -> str:
-    return f":{BADGE_COLOUR.get(item.severity, 'gray')}-badge[{md(item.severity_label.upper())}]"
-
-
-def card(n: int, item: ReportItem) -> None:
-    with st.container(border=True):
-        left, right = st.columns([3, 1], vertical_alignment="center")
-        left.markdown(f"##### {n}. {md(item.rule_name)}")
-        right.markdown(f"**Severity:** {badge(item)}")
+def card(n: int, item: ReportItem, group: str) -> None:
+    with st.container(border=True, key=f"card_{group}_{n}"):
+        html(ui.card_head(n, item.rule_name, item.severity, item.severity_label))
         st.markdown(f"**Where:** {md(item.location)}")
         st.markdown("**Exact clause text:**")
         st.markdown(f"> {md(item.quote)}")
@@ -195,31 +197,54 @@ def card(n: int, item: ReportItem) -> None:
         st.markdown(source)
 
 
-def show_report(report: Report, pdf: bytes) -> None:
-    st.subheader("3. Report")
-    st.caption(f"Contract: {md(report.contract_name)}")
-    seconds = f"{report.seconds:.1f} seconds" if report.seconds is not None else "n/a"
-    st.markdown(f"**{md(report.summary_line)}** · Time taken: {seconds}")
-    if report.few_sections:
-        st.warning(FEW_SECTIONS_WARNING, icon=":material/format_list_numbered:")
-    stem = Path(report.contract_name).stem if report.contract_name != SAMPLE_NAME else "sample_subcontract"
-    st.download_button(
-        "Download the report as a PDF", data=pdf, file_name=f"risk_report_{stem}.pdf",
-        mime="application/pdf", icon=":material/download:", on_click="ignore",
-    )
+def show_dashboard(report: Report) -> None:
+    d = build_dashboard_data(report)
+    html(ui.kpi_tiles(d.kpis))
+    if not d.has_flags:
+        more = (f" {d.unsure_count} unsure clause(s) are listed in the full report for a person to check."
+                if d.unsure_count else "")
+        html(ui.empty_state("[--] Nothing flagged",
+                            "No risky clauses were flagged. That does not mean the contract is safe." + more))
+        return
 
-    st.markdown("#### Risky clauses, ranked high → medium → low")
+    with st.container(key="dash_charts"):
+        sev_col, src_col, page_col = st.columns([1, 1, 1.9], gap=None)
+        with sev_col:
+            html(ui.cell_head("[A]", "Flagged by severity", f"n = {d.flagged_count}"))
+            st.altair_chart(charts.severity_donut(d), width="content", alt=charts.alt_text_severity(d))
+            html(ui.legend(d.by_severity, ui.SEVERITY_COLOUR, "severity"))
+        with src_col:
+            html(ui.cell_head("[B]", "Source of each finding", f"n = {d.flagged_count}"))
+            st.altair_chart(charts.source_donut(d), width="content", alt=charts.alt_text_source(d))
+            html(ui.legend(d.by_source, ui.SOURCE_COLOUR, "status"))
+        with page_col:
+            html(ui.cell_head("[C]", "Flags per contract page", f"pages 1-{d.pages[-1]}"))
+            html(ui.legend(d.by_severity, ui.SEVERITY_COLOUR, "severity", inline=True))
+            st.altair_chart(charts.page_bars(d), width="stretch", alt=charts.alt_text_pages(d))
+
+    html(ui.sub_head("[D]", "Flagged clauses, ranked high to low"))
+    html(ui.ranked_table(d.table))
+    note = "See Full report for the exact wording and fairer wording."
+    if d.unsure_count:
+        note += (f" The {d.unsure_count} unsure clause(s) are not counted in the charts; "
+                 "they are listed in Full report for a person to check.")
+    st.caption(note)
+
+
+def show_full_report(report: Report) -> None:
+    html(ui.sub_head("[A]", "Risky clauses, ranked high → medium → low"))
     if report.flagged:
         for i, item in enumerate(report.flagged, start=1):
-            card(i, item)
+            card(i, item, "flagged")
     else:
-        st.info("No risky clauses were flagged. That does not mean the contract is safe.")
+        html(ui.empty_state("[--] Nothing flagged",
+                            "No risky clauses were flagged. That does not mean the contract is safe."))
 
-    st.markdown("#### Unsure: have a person check")
+    html(ui.sub_head("[B]", "Unsure: have a person check"))
     if report.unsure:
         st.caption("The AI was not confident these clauses match a rule. A person should read them.")
         for i, item in enumerate(report.unsure, start=1):
-            card(i, item)
+            card(i, item, "unsure")
     else:
         st.caption("None.")
 
@@ -234,20 +259,41 @@ def show_report(report: Report, pdf: bytes) -> None:
         st.caption(f"Model: {md(report.model)}")
 
 
+def show_report(report: Report, pdf: bytes) -> None:
+    html(ui.section_head(3, "Report"))
+    st.caption(f"Contract: {md(report.contract_name)}")
+    seconds = f"{report.seconds:.1f} seconds" if report.seconds is not None else "n/a"
+    st.markdown(f"**{md(report.summary_line)}** · Time taken: {seconds}")
+    if report.few_sections:
+        st.warning(FEW_SECTIONS_WARNING, icon=":material/format_list_numbered:")
+    stem = Path(report.contract_name).stem if report.contract_name != SAMPLE_NAME else "sample_subcontract"
+    st.download_button(
+        "Download the report as a PDF", data=pdf, file_name=f"risk_report_{stem}.pdf",
+        mime="application/pdf", on_click="ignore", key="download_pdf",
+    )
+
+    dashboard_tab, full_tab = st.tabs(TAB_LABELS)
+    with dashboard_tab:
+        show_dashboard(report)
+    with full_tab:
+        show_full_report(report)
+
+
 # ------------------------------------------------------------------ page
 
 def main() -> None:
-    st.set_page_config(page_title=APP_TITLE, page_icon=":material/fact_check:", layout="centered")
+    st.set_page_config(page_title=APP_TITLE, page_icon=":material/fact_check:", layout="wide")
+    st.html(ui.CSS)
     header()
     password_gate()
 
     contract = choose_contract()
-    st.subheader("2. Check it")
+    html(ui.section_head(2, "Check it"))
     if contract:
         st.markdown(f"Selected: **{md(contract[0])}**")
     else:
         st.caption("Upload a PDF or click “Use the sample contract” first.")
-    if st.button("Check contract", type="primary", disabled=contract is None):
+    if st.button("Check contract", type="primary", disabled=contract is None, key="check_contract"):
         run_check(*contract)
 
     if st.session_state.get("check_error"):

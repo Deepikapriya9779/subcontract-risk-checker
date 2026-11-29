@@ -109,13 +109,35 @@ Nevada statute and whether it is verified, i.e. checked against the official
 NRS text, or "Industry practice; no Nevada statute"). Low-confidence findings are shown apart under "Unsure: have a
 person check". The report can be downloaded as a PDF.
 
+After a check the report has two tabs:
+
+- **[01] Dashboard** (shown first): tiles with the counts (clauses read,
+  flagged, high, medium, low, unsure, rejected by the checks, time taken), a
+  donut of the flagged clauses by severity, a donut of where each finding's
+  source stands ("Nevada statute, verified", "Nevada statute, not yet
+  verified", "Industry practice; no Nevada statute"), a bar chart of flags per
+  contract page, and a ranked table of the flagged clauses. Every number is a
+  count from the report; there is no risk score. The charts and table cover the
+  flagged clauses; unsure ones are counted in their own tile. If nothing is
+  flagged, the tab says so instead of showing empty charts.
+- **[02] Full report**: the cards described above, with the exact wording and
+  the fairer wording.
+
+The look ("technical blueprint on paper": paper and ink greys, 1px hairlines,
+square corners, one orange accent used only for the primary button, HIGH RISK
+and the active tab) is set in `.streamlit/config.toml` `[theme]` and
+`src/ui_style.py`. Light theme only.
+
 | File | What it does |
 | --- | --- |
 | `app.py` | The Streamlit screen: password gate, choosing a contract, the check, the report |
 | `src/report.py` | Runs M2 on PDF bytes held in memory and builds the ranked report and summary line |
+| `src/dashboard.py` | `build_dashboard_data(report)`: the Dashboard's counts, splits and table rows (pure Python, no Streamlit) |
+| `src/charts.py` | The Dashboard's Altair charts |
+| `src/ui_style.py` | Colours, CSS and small HTML helpers for the screen, in one place |
 | `src/pdf_export.py` | Writes the report as a PDF (reportlab) |
 | `src/settings.py` | Reads secrets (st.secrets, then environment variables) and the password gate logic |
-| `.streamlit/config.toml` | 20 MB upload limit, generic error messages in the browser, no usage stats |
+| `.streamlit/config.toml` | 20 MB upload limit, generic error messages in the browser, no usage stats, the light theme (colours, fonts, square corners) |
 | `.streamlit/secrets.example.toml` | Placeholders; copy to `.streamlit/secrets.toml` (git-ignored) |
 
 Settings, read from `.streamlit/secrets.toml` (or the Secrets box on
@@ -170,7 +192,7 @@ of the suggested wording rest on a statute and which are a fairness ask or
 industry practice).
 
 **Verification status.** Only `no_damages_for_delay` and
-`unconditional_lien_waiver_before_payment` are `source_verified: true`, after
-the project owner checked them against the official statutes. Every other rule
+`unconditional_lien_waiver_before_payment` are `source_verified: true`: the
+author checked them against the official NRS text. Every other rule
 stays `source_verified: false` until a person signs it off.
 The `notes` field of each rule says what is uncertain.
