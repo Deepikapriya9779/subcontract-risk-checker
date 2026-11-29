@@ -130,11 +130,15 @@ def test_missing_api_key_is_explained(monkeypatch):
     assert len(at.get("download_button")) == 0
 
 
-def test_api_error_never_shows_the_key(monkeypatch, fake_reply_text):
+def test_api_error_never_shows_the_key(monkeypatch, fake_reply_text, caplog):
     client = FakeClient([fake_reply_text], raise_first=RuntimeError(f"auth failed for {FAKE_KEY}"))
     monkeypatch.setattr(settings, "make_client", lambda key: client)
     monkeypatch.setenv("RISK_CHECKER_API_KEY", FAKE_KEY)
     at = run_sample_check(new_app())
     text = all_text(at)
-    assert "The check failed (RuntimeError): auth failed for [hidden]" in text
+    # The screen gets a plain sentence, not the raw exception; the log gets the details, key removed.
+    assert "Something went wrong while talking to the AI. Please try again. Details are in the server log." in text
+    assert "RuntimeError" not in text and "auth failed" not in text
     assert FAKE_KEY not in text
+    assert "auth failed for [hidden]" in caplog.text
+    assert FAKE_KEY not in caplog.text

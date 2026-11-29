@@ -26,7 +26,7 @@ import pandas as pd
 import streamlit as st
 from streamlit.logger import get_logger
 
-from src import settings
+from src import limits, settings
 from src.charts import PAGE_SELECTION, SEVERITY_SELECTION, page_strip, selected_value, severity_bar
 from src.classify import DEFAULT_MODEL, ClassifyError, load_rules
 from src.dashboard import (
@@ -39,7 +39,7 @@ from src.dashboard import (
     summary_sentence,
 )
 from src.i18n import LANGS, norm_lang, t, tn
-from src.pdf_export import APP_TITLE, report_to_pdf
+from src.pdf_export import APP_TITLE, download_name, report_to_pdf
 from src.report import ContractReadError, Report, check_contract, report_from_check
 from src.translate import translate_to_spanish
 from src.ui_style import (
@@ -68,7 +68,8 @@ from src.ui_style import (
     why_html,
 )
 
-ROOT = Path(__file__).resolve().parent
+APP_FILE = Path(__file__).resolve()
+ROOT = APP_FILE.parent
 SAMPLE_PDF = ROOT / "data" / "sample_subcontract.pdf"
 RULES_PATH = ROOT / "data" / "rules.yaml"
 SAMPLE_NAME = "Sample subcontract (invented example)"  # also the name in the (English) PDF
@@ -83,6 +84,13 @@ log = get_logger(__name__)
 @st.cache_data
 def get_rules() -> list[dict]:
     return load_rules(RULES_PATH)
+
+
+@st.cache_resource(show_spinner=False)
+def log_not_set_up_once() -> bool:
+    log.error("A password is required (REQUIRE_PASSWORD, or running on Streamlit Community Cloud) "
+              "but APP_PASSWORD is not set, so the app refuses to run. Add APP_PASSWORD to the secrets.")
+    return True
 
 
 @st.cache_resource(show_spinner=False)
@@ -177,7 +185,14 @@ def apply_theme() -> None:
 def password_gate() -> None:
     """Stop the script here until the right password is entered (if one is set)."""
     expected = settings.get_password(secrets(), os.environ)
-    state = settings.gate_state(expected, st.session_state.get("unlocked", False))
+    required = settings.password_required(secrets(), os.environ, APP_FILE)
+    state = settings.gate_state(expected, st.session_state.get("unlocked", False), required)
+    if state == settings.GATE_NOT_SET_UP:
+        # Fail closed: a deployed app with no password shows nothing but this message.
+        log_not_set_up_once()
+        st.error(f"**{tr('not_set_up_heading')}.** {tr('not_set_up')}", icon=":material/lock:")
+        credit_line()
+        st.stop()
     if state == settings.GATE_OPEN_NO_PASSWORD:
         log_no_password_once()
         return
@@ -256,11 +271,44 @@ def _step_line(i: int, state: str) -> str:
     return f":gray[:material/radio_button_unchecked: {name}]"
 
 
+def session_limit() -> int:
+    return limits.parse_limit(settings.read_setting("MAX_CHECKS_PER_SESSION", secrets(), os.environ),
+                              limits.DEFAULT_MAX_CHECKS_PER_SESSION)
+
+
+def day_limit() -> int:
+    return limits.parse_limit(settings.read_setting("MAX_CHECKS_PER_DAY", secrets(), os.environ),
+                              limits.DEFAULT_MAX_CHECKS_PER_DAY)
+
+
+def checks_left() -> int:
+    return max(0, session_limit() - st.session_state.get("checks_used", 0))
+
+
+def take_check() -> bool:
+    """Count one check against the session and daily limits, before the AI is called.
+
+    Counted up front so that a check that fails, or is cut short by a click
+    during the check, still counts (the AI call may already have been paid for).
+    """
+    if checks_left() <= 0:
+        st.session_state.check_error = tr("limit_session", n=session_limit())
+        return False
+    if not limits.DAILY.try_take(day_limit()):
+        log.warning("Daily check limit (%s) reached.", day_limit())
+        st.session_state.check_error = tr("limit_day", n=day_limit())
+        return False
+    st.session_state.checks_used = st.session_state.get("checks_used", 0) + 1
+    return True
+
+
 def run_check(name: str, pdf_bytes: bytes) -> None:
     _clear_report()
     api_key = settings.get_api_key(secrets(), os.environ)
     if not api_key:
         st.session_state.check_error = tr("err_no_key")
+        return
+    if not take_check():
         return
     model = settings.read_setting("CLAUDE_MODEL", secrets(), os.environ)
     rules = get_rules()
@@ -302,16 +350,18 @@ def _check_steps(status, name: str, pdf_bytes: bytes, api_key: str, model: str |
             pdf = report_to_pdf(report)
         except ContractReadError as exc:
             status.update(label=tr("err_read"), state="error", expanded=False)
-            st.session_state.check_error = str(exc)
+            st.session_state.check_error = tr(exc.key, **exc.params)
             return
         except ClassifyError as exc:
             status.update(label=tr("err_ai"), state="error", expanded=False)
-            st.session_state.check_error = settings.scrub(tr("err_ai_detail", detail=exc), api_key)
+            st.session_state.check_error = tr("err_ai_detail", detail=md(settings.scrub(str(exc), api_key)))
             return
-        except Exception as exc:  # network or API errors from the client library
+        except Exception as exc:  # network or API errors from the client library, or the PDF export
             status.update(label=tr("err_check"), state="error", expanded=False)
-            st.session_state.check_error = settings.scrub(
-                tr("err_check_detail", kind=type(exc).__name__, detail=exc), api_key)
+            # The screen gets a plain sentence; the details (key removed) go to the server log only.
+            log.warning("Check failed: %s", settings.scrub(f"{type(exc).__name__}: {exc}", api_key))
+            st.session_state.check_error = (f"{tr('err_api_' + settings.api_error_kind(exc))} "
+                                            f"{tr('err_api_logged')}")
             return
         for i in range(len(CHECK_STEPS)):
             show(i, "done")
@@ -434,19 +484,21 @@ def results_header(report: Report, data: DashboardData, pdf: bytes) -> None:
         left, right = st.columns([3, 1.2], vertical_alignment="center")
         with left:
             st.html(f'<div class="rc-eyebrow">{esc(tr("report"))}</div>')
-            st.subheader(display_name(report.contract_name), anchor=False)
+            st.subheader(md(display_name(report.contract_name)), anchor=False)
             when = f"{report.created_at:%d/%m/%Y, %H:%M}" if es() else f"{report.created_at:%d %b %Y, %H:%M}"
             secs = tr("checked_in", seconds=report.seconds) if report.seconds is not None else ""
             st.caption(f"{secs}{when}")
         with right:
-            stem = (Path(report.contract_name).stem if report.contract_name != SAMPLE_NAME
-                    else "sample_subcontract")
             st.download_button(
-                tr("download_pdf"), data=pdf, file_name=f"risk_report_{stem}.pdf",
+                tr("download_pdf"), data=pdf,
+                file_name=download_name(report.contract_name, is_sample=report.contract_name == SAMPLE_NAME),
                 mime="application/pdf", icon=":material/download:", on_click="ignore", width="stretch",
             )
             if es():
                 st.caption(tr("pdf_english_note"))
+        # The page scrolls here when a report is ready, past the notice at the top: say it again.
+        with st.container(key="head_notice"):
+            st.markdown(f":material/gavel: {md(tr('results_notice'))}")
         summary = summary_sentence(data.by_severity, data.risky, data.unsure, data.rejected, lang())
         st.markdown(f"**{md(summary)}**")
         if es():
@@ -696,6 +748,8 @@ def main() -> None:
                                 icon=":material/fact_check:", key="check_btn")
         if clicked:
             run_check(*contract)
+        if 0 < checks_left() <= 3:
+            st.caption(tn("checks_left", checks_left(), lang()))
 
     if st.session_state.get("check_error"):
         st.error(st.session_state.check_error)

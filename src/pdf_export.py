@@ -8,6 +8,8 @@ flagged clauses and the "unsure" group. Severity is written in words.
 from __future__ import annotations
 
 import io
+import re
+from pathlib import PurePath
 from xml.sax.saxutils import escape
 
 from reportlab.lib import colors
@@ -27,6 +29,13 @@ DISCLAIMER = (
 )
 SEVERITY_BG = {"high": colors.HexColor("#fde2e1"), "medium": colors.HexColor("#fff1cc"),
                "low": colors.HexColor("#e3effd")}
+
+
+def download_name(contract_name: str, is_sample: bool = False) -> str:
+    """File name for the downloaded report: letters, digits, dot, dash and underscore only."""
+    stem = "sample_subcontract" if is_sample else PurePath(contract_name.replace("\\", "/")).stem
+    stem = re.sub(r"[^A-Za-z0-9._-]+", "_", stem).strip("._")[:80] or "contract"
+    return f"risk_report_{stem}.pdf"
 
 
 def _t(text: str | None) -> str:

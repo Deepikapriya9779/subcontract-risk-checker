@@ -89,3 +89,6 @@ Thumbs.db
 
 # Evaluation output (findings, rejected log, raw AI replies)
 output/
+
+# Reports downloaded from the app, if saved into the project folder
+risk_report_*.pdf

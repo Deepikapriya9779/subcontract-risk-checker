@@ -11,7 +11,8 @@ FIXTURES = Path(__file__).resolve().parent / "fixtures"
 # Settings the app reads from secrets.toml or the environment. Tests start with
 # none of them; a test that needs one sets it itself (monkeypatch.setenv or
 # AppTest's at.secrets[...]).
-APP_SETTINGS = ("RISK_CHECKER_API_KEY", "ANTHROPIC_API_KEY", "APP_PASSWORD", "CLAUDE_MODEL")
+APP_SETTINGS = ("RISK_CHECKER_API_KEY", "ANTHROPIC_API_KEY", "APP_PASSWORD", "CLAUDE_MODEL",
+                "REQUIRE_PASSWORD", "MAX_CHECKS_PER_SESSION", "MAX_CHECKS_PER_DAY")
 
 try:
     from streamlit.errors import StreamlitSecretNotFoundError
@@ -49,6 +50,16 @@ def isolated_settings(monkeypatch):
         fresh = Secrets()
         monkeypatch.setattr(st, "secrets", fresh)
         monkeypatch.setattr(secrets_module, "secrets_singleton", fresh)
+
+
+@pytest.fixture(autouse=True)
+def fresh_daily_limit():
+    """The daily check counter is shared by the whole process; start every test at zero."""
+    from src import limits
+
+    limits.DAILY.reset()
+    yield
+    limits.DAILY.reset()
 
 
 @pytest.fixture(autouse=True)

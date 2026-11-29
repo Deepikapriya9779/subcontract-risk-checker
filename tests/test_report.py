@@ -215,6 +215,9 @@ def test_pdf_without_text_is_rejected_without_ai_call(rules):
 
 def test_short_unnumbered_pdf_still_runs(rules):
     client = FakeClient(['{"findings": []}'])
-    result = check_contract(make_pdf([["Plain agreement text with no numbers."]]), rules, client)
+    lines = ["Plain agreement text with no numbers. The Subcontractor will frame the walls and roof.",
+             "The Contractor will pay for the work each month after it receives an invoice for it.",
+             "Either party may end this agreement with thirty days of written notice to the other."]
+    result = check_contract(make_pdf([lines]), rules, client)
     rep = report_from_check(result, rules, "plain.pdf")
     assert rep.few_sections and rep.flagged == [] and rep.unsure == []

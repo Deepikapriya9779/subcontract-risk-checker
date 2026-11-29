@@ -34,6 +34,15 @@ SEVERITY_LABEL = {"high": "High risk", "medium": "Medium risk", "low": "Low risk
 MIN_NUMBERED_SECTIONS = 5
 INDUSTRY_PRACTICE = "Industry practice; no Nevada statute"
 
+# Input limits, checked BEFORE the AI is called (cost, memory and CPU caps).
+# The page count is read without extracting any text, so a huge PDF fails fast.
+# 250,000 characters is roughly 62,000 input tokens: a dense 60-page contract.
+MAX_PAGES = 60
+MAX_CONTRACT_CHARS = 250_000
+# Less readable text than this means a scanned (image) PDF, or one with only a
+# header or page numbers: nothing worth sending to the AI.
+MIN_CONTRACT_CHARS = 200
+
 FEW_SECTIONS_WARNING = (
     "This contract has few or no numbered sections (such as 5.3 or C-2). "
     "The tool works best on contracts with numbered sections; on this one it "
@@ -42,7 +51,31 @@ FEW_SECTIONS_WARNING = (
 
 
 class ContractReadError(ValueError):
-    """The PDF could not be read, or has no text the tool can use."""
+    """The PDF could not be read, or has no text the tool can use.
+
+    `key` names the screen text in src/i18n.py (so the message can be shown in
+    Spanish too) and `params` fills it in; str(exc) is the English message.
+    """
+
+    def __init__(self, message: str, key: str = "err_pdf_unreadable", **params) -> None:
+        super().__init__(message)
+        self.key = key
+        self.params = params
+
+
+def _unreadable() -> ContractReadError:
+    return ContractReadError("This file could not be read as a PDF.", "err_pdf_unreadable")
+
+
+def _password_protected() -> ContractReadError:
+    return ContractReadError("This PDF is password-protected. Remove the password and try again.",
+                             "err_pdf_password")
+
+
+def _no_text() -> ContractReadError:
+    return ContractReadError(
+        "No text could be read from this PDF. It may be a scanned image; "
+        "the tool needs a PDF with selectable text.", "err_pdf_no_text")
 
 
 # ------------------------------------------------------------------ data
@@ -137,17 +170,34 @@ def _count(n: int, word: str) -> str:
 
 # ------------------------------------------------------------------ pipeline
 
-def read_pdf_bytes(pdf_bytes: bytes) -> list[str]:
-    """Text of each page, read from memory. Raises ContractReadError on a bad PDF."""
+def read_pdf_bytes(pdf_bytes: bytes, max_pages: int = MAX_PAGES) -> list[str]:
+    """Text of each page, read from memory. Raises ContractReadError on a bad PDF.
+
+    A PDF that is "encrypted" only with an owner password (it opens in any
+    viewer without asking for a password, which is common for contracts sent
+    by a GC) is read normally. One that needs a password to open is refused.
+    More than `max_pages` pages is refused before any text is extracted.
+    """
     try:
         reader = PdfReader(io.BytesIO(pdf_bytes))
         if reader.is_encrypted:
-            raise ContractReadError("This PDF is password-protected. Remove the password and try again.")
+            try:
+                opened = reader.decrypt("")
+            except Exception:  # e.g. AES without the optional crypto library
+                opened = 0
+            if not opened:
+                raise _password_protected()
+        page_count = len(reader.pages)
+        if page_count > max_pages:
+            raise ContractReadError(
+                f"This PDF has {page_count} pages. The tool reads contracts of up to {max_pages} pages; "
+                "split it or upload the subcontract part only.",
+                "err_pdf_too_many_pages", pages=page_count, max_pages=max_pages)
         return [page.extract_text() or "" for page in reader.pages]
     except ContractReadError:
         raise
     except Exception as exc:  # pypdf raises many different errors on broken files
-        raise ContractReadError("This file could not be read as a PDF.") from exc
+        raise _unreadable() from exc
 
 
 def numbered_section_count(clauses: list[Clause]) -> int:
@@ -178,11 +228,14 @@ def check_contract(
     say("Reading the PDF and splitting it into clauses...")
     pages = read_pdf_bytes(pdf_bytes)
     clauses = split_pages(pages)
-    if not any(c.text.strip() for c in clauses):
+    chars = sum(len(c.text.strip()) for c in clauses)
+    if chars < MIN_CONTRACT_CHARS:
+        raise _no_text()
+    if chars > MAX_CONTRACT_CHARS:
         raise ContractReadError(
-            "No text could be read from this PDF. It may be a scanned image; "
-            "the tool needs a PDF with selectable text."
-        )
+            f"This contract has about {chars:,} characters of text. The tool reads up to "
+            f"{MAX_CONTRACT_CHARS:,} (about {MAX_PAGES} dense pages); upload the subcontract part only.",
+            "err_pdf_too_much_text", chars=chars, max_chars=MAX_CONTRACT_CHARS, max_pages=MAX_PAGES)
 
     say(f"Asking the AI to look for risky clauses in {_count(len(clauses), 'clause')} "
         "(this usually takes under a minute)...")
