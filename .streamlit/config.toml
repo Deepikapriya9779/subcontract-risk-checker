@@ -1,0 +1,14 @@
+# Streamlit settings for subcontract-risk-checker (no secrets here).
+
+[server]
+# Largest PDF a user can upload, in megabytes.
+maxUploadSize = 20
+
+[client]
+# Show only generic error messages in the browser; details go to the server log.
+showErrorDetails = "none"
+# Hide developer options (rerun, clear cache, deploy) from viewers.
+toolbarMode = "viewer"
+
+[browser]
+gatherUsageStats = false

@@ -35,7 +35,11 @@ SEVERITIES = {"high", "medium", "low"}
 NO_STATUTE_BASIS = "basis: general industry practice; no Nevada statute found"
 RESIDENTIAL_ONLY_LABEL = "applies to residential construction only; sample project is commercial"
 # Rules that cite no source because no Nevada statute was found.
-RULES_WITHOUT_SOURCE = {"short_claim_notice", "change_order_only_signed", "termination_for_convenience"}
+RULES_WITHOUT_SOURCE = {
+    "short_claim_notice", "change_order_only_signed", "termination_for_convenience", "broad_form_indemnity",
+}
+INDEMNITY_SOURCE_LABEL = "Industry practice; no Nevada statute found for commercial projects"
+INDEMNITY_NRS_NOTE = "NRS 40.693 covers residential construction only; not a source for this commercial wording."
 # Federal acquisition rules govern federal contracts only, not private Nevada subcontracts.
 DISALLOWED_SOURCE_HOSTS = ("acquisition.gov", "ecfr.gov")
 STATUTE_URL_PREFIX = "https://www.leg.state.nv.us/NRS/"
@@ -228,6 +232,14 @@ def test_indemnity_source_labelled_residential_only(rules):
         assert "residential construction only" in rule["notes"]
     assert "unconfirmed" in rule["notes"].lower()
     assert "checked by a person" in rule["notes"]
+
+
+def test_indemnity_has_no_statute_source_and_nrs_40_693_only_in_notes(rules):
+    rule = {r["id"]: r for r in rules}["broad_form_indemnity"]
+    assert rule["source_url"] is None and rule["source_citation"] is None
+    assert not rule.get("source_scope")
+    assert rule["source_label"] == INDEMNITY_SOURCE_LABEL
+    assert INDEMNITY_NRS_NOTE in normalize(rule["notes"])
 
 
 def test_signals_are_nonempty_strings(rules):

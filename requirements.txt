@@ -4,3 +4,4 @@ pypdf
 pyyaml
 pytest
 anthropic==2.14.0
+streamlit==1.67.0
