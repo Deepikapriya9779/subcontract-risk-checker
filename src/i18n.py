@@ -58,6 +58,7 @@ EN: dict[str, str] = {
     "step_verify_detail": "Checking every quote word for word against the contract…",
     "done_in": "Done in {seconds:.1f} seconds",
     "report_ready": "Report ready",
+    "copied": "Copied",
     "err_no_key": ("No API key is set. Put RISK_CHECKER_API_KEY in .streamlit/secrets.toml "
                    "or in an environment variable, then restart the app."),
     "err_read": "Could not read the contract",
@@ -240,6 +241,7 @@ ES: dict[str, str] = {
     "step_verify_detail": "Comprobando cada cita palabra por palabra con el contrato…",
     "done_in": "Listo en {seconds:.1f} segundos",
     "report_ready": "Informe listo",
+    "copied": "Copiado",
     "err_no_key": ("No hay una clave de API. Ponga RISK_CHECKER_API_KEY en .streamlit/secrets.toml "
                    "o en una variable de entorno y reinicie la aplicación."),
     "err_read": "No se pudo leer el contrato",

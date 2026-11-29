@@ -44,6 +44,10 @@ from src.report import ContractReadError, Report, check_contract, report_from_ch
 from src.translate import translate_to_spanish
 from src.ui_style import (
     NO_FINDINGS_FILL,
+    REVEAL_KPI_MS,
+    REVEAL_PANELS_MS,
+    REVEAL_TABLE_MS,
+    STAGGER_MS,
     SEVERITY_COLOURS,
     TABLE_SEVERITY_BG,
     base_css,
@@ -55,7 +59,9 @@ from src.ui_style import (
     motion_css,
     progress_html,
     quote_html,
+    report_script,
     severity_badge,
+    skeleton_html,
     source_badge,
     tag_html,
     theme_script,
@@ -155,12 +161,17 @@ def header() -> None:
 
 
 def apply_theme() -> None:
-    """Make Streamlit's own theme match the switch (once per change; see ui_style.theme_script)."""
+    """Make Streamlit's own theme match the switch (once per change; see ui_style.theme_script).
+
+    The (hidden) container is there on every run, so the elements after it keep
+    their place and are not rebuilt on a theme change; that lets the colours
+    ease into the new theme instead of jumping.
+    """
     choice = st.session_state.get("theme_choice", "system")
-    if st.session_state.get("theme_applied") != choice:
-        with st.container(key="js_sink"):
+    with st.container(key="js_sink"):
+        if st.session_state.get("theme_applied") != choice:
             st.html(theme_script(choice), unsafe_allow_javascript=True)
-        st.session_state.theme_applied = choice
+            st.session_state.theme_applied = choice
 
 
 def password_gate() -> None:
@@ -230,6 +241,12 @@ def choose_contract() -> tuple[str, bytes] | None:
 
 # ------------------------------------------------------------------ checking
 
+def _show_step(slot, i: int, state: str) -> None:
+    """One status step. A finished step sits in a "stepdone_" container, whose check mark pops in (CSS)."""
+    with slot.container(key=f"step{state}_{i}"):
+        st.markdown(_step_line(i, state))
+
+
 def _step_line(i: int, state: str) -> str:
     name = tr(CHECK_STEPS[i])
     if state == "done":
@@ -247,17 +264,34 @@ def run_check(name: str, pdf_bytes: bytes) -> None:
         return
     model = settings.read_setting("CLAUDE_MODEL", secrets(), os.environ)
     rules = get_rules()
-    with st.status(f"{tr(CHECK_STEPS[0])}…", expanded=True) as status:
+    status = st.status(f"{tr(CHECK_STEPS[0])}…", expanded=True)
+    skeleton = st.empty()  # placeholder cards under the steps until the report is ready
+    skeleton.html(skeleton_html(3))
+    try:
+        _check_steps(status, name, pdf_bytes, api_key, model, rules)
+    finally:
+        skeleton.empty()
+
+
+def _check_steps(status, name: str, pdf_bytes: bytes, api_key: str, model: str | None, rules: list[dict]) -> None:
+    with status:
         slots = [st.empty() for _ in CHECK_STEPS]
-        for i, slot in enumerate(slots):
-            slot.markdown(_step_line(i, "todo"))
+        shown = ["todo"] * len(CHECK_STEPS)
+
+        def show(i: int, state: str) -> None:
+            if shown[i] != state:
+                _show_step(slots[i], i, state)
+                shown[i] = state
+
+        for i in range(len(CHECK_STEPS)):
+            _show_step(slots[i], i, "todo")
         step = {"n": 0}
 
         def progress(_message: str) -> None:
             i = min(step["n"], len(CHECK_STEPS) - 1)
             if i > 0:
-                slots[i - 1].markdown(_step_line(i - 1, "done"))
-            slots[i].markdown(_step_line(i, "now"))
+                show(i - 1, "done")
+            show(i, "now")
             status.update(label=f"{tr(CHECK_STEPS[i])}…", expanded=True)
             step["n"] += 1
 
@@ -279,8 +313,8 @@ def run_check(name: str, pdf_bytes: bytes) -> None:
             st.session_state.check_error = settings.scrub(
                 tr("err_check_detail", kind=type(exc).__name__, detail=exc), api_key)
             return
-        for i, slot in enumerate(slots):
-            slot.markdown(_step_line(i, "done"))
+        for i in range(len(CHECK_STEPS)):
+            show(i, "done")
         status.update(label=tr("done_in", seconds=report.seconds), state="complete", expanded=False)
     st.toast(tr("report_ready"), icon=":material/task_alt:")
     st.session_state.report = report
@@ -427,12 +461,15 @@ def _clear_overview_filter() -> None:
     st.session_state.ov_nonce = st.session_state.get("ov_nonce", 0) + 1
 
 
-def kpis(data: DashboardData) -> None:
+def kpi_tiles(data: DashboardData) -> list[tuple[str, int | str]]:
     secs = tr("seconds_short", seconds=data.seconds) if data.seconds is not None else tr("not_available")
-    tiles = [(tr("kpi_clauses"), data.clauses_read), (tr("kpi_risky"), data.risky),
-             (tr("kpi_high"), data.high), (tr("kpi_time"), secs)]
+    return [(tr("kpi_clauses"), data.clauses_read), (tr("kpi_risky"), data.risky),
+            (tr("kpi_high"), data.high), (tr("kpi_time"), secs)]
+
+
+def kpis(data: DashboardData) -> None:
     with st.container(horizontal=True, gap="medium", key="kpi_row"):
-        for i, (label, value) in enumerate(tiles):
+        for i, (label, value) in enumerate(kpi_tiles(data)):
             with st.container(border=True, key=f"rc_kpi_{i}", width="stretch"):
                 st.metric(label, value)
     st.caption(tr("kpi_sub", unsure=data.unsure, rejected=data.rejected))
@@ -606,12 +643,22 @@ def all_findings(report: Report, data: DashboardData, reasons: dict[str, str] | 
 def show_report(report: Report, pdf: bytes) -> None:
     data = build_dashboard_data(report)
     token = st.session_state.get("report_token", 0)
-    if st.session_state.get("animated_token") != token:
-        # Motion only on the first render of this report, sent before the elements it animates.
-        overview_keys = ["rc_head"] + [f"rc_kpi_{i}" for i in range(4)]
-        overview_keys += ["rc_ov_pages", "rc_ov_sev", "rc_ov_src", "rc_ov_table"] if data.flagged_rows else ["rc_empty"]
-        st.html(motion_css([overview_keys, ["rc_filters"] + [card_key(r, "all") for r in data.rows]]))
-        st.session_state.animated_token = token
+    # Hidden and there on every run, so the report keeps its place on reruns (no rebuild).
+    with st.container(key="fx_report"):
+        if st.session_state.get("animated_token") != token:
+            # Motion only on the first render of this report, sent before the elements it animates:
+            # header, KPI tiles (staggered), page strip and the two panels, then the findings table.
+            reveal = [("rc_head", 0)] + [(f"rc_kpi_{i}", REVEAL_KPI_MS + i * STAGGER_MS) for i in range(4)]
+            if data.flagged_rows:
+                reveal += list(zip(["rc_ov_pages", "rc_ov_sev", "rc_ov_src"], REVEAL_PANELS_MS))
+                reveal.append(("rc_ov_table", REVEAL_TABLE_MS))
+            else:
+                reveal.append(("rc_empty", REVEAL_PANELS_MS[0]))
+            st.html(motion_css([reveal, ["rc_filters"] + [card_key(r, "all") for r in data.rows]],
+                               charts=["rc_ov_pages", "rc_ov_sev"] if data.flagged_rows else []))
+            # Scroll to the report, count the KPI numbers up, fade tab switches (see ui_style.report_script).
+            st.html(report_script([str(v) for _, v in kpi_tiles(data)]), unsafe_allow_javascript=True)
+            st.session_state.animated_token = token
 
     reasons = spanish_reasons(data) if es() else None
     results_header(report, data, pdf)
@@ -633,7 +680,7 @@ def show_report(report: Report, pdf: bytes) -> None:
 def main() -> None:
     st.set_page_config(page_title=APP_TITLE, page_icon=":material/fact_check:", layout="wide",
                        menu_items={"About": t("about", norm_lang(st.session_state.get("lang")))})
-    st.html(base_css())
+    st.html(base_css(t("copied", norm_lang(st.session_state.get("lang")))))
     header()
     password_gate()
 
