@@ -127,7 +127,7 @@ def report_to_pdf(report: Report) -> bytes:
         story.append(Paragraph("None.", st["body"]))
 
     if report.rejected:
-        story.append(Paragraph("Rejected by the quote check", st["h2"]))
+        story.append(Paragraph("Rejected by the checks", st["h2"]))
         story.append(Paragraph(
             "These AI findings were thrown out by code because they did not hold up "
             "(for example, the quote was not word for word in the contract). They are not shown above.",

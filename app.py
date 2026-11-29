@@ -224,7 +224,7 @@ def show_report(report: Report, pdf: bytes) -> None:
         st.caption("None.")
 
     if report.rejected:
-        with st.expander(f"{report.rejected_count} AI findings rejected by the quote check"):
+        with st.expander(f"{report.rejected_count} AI findings rejected by the checks"):
             st.caption("Code threw these out (for example, the quote was not word for word in the "
                        "contract). They are not in the report above.")
             for r in report.rejected:

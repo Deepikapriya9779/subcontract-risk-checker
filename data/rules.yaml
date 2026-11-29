@@ -28,6 +28,8 @@
 #                           labelled "lead only, not a source of law".
 #   source_citation         the exact section/subsection cited, or null
 #   source_scope            optional label limiting what the source applies to
+#   source_label            optional text shown as the source when source_url is
+#                           null (default: "Industry practice; no Nevada statute")
 #   additional_sources      optional extra Nevada statutes (same rule as source_url)
 #   source_verified         true only after the project owner's sign-off
 #   verified_notes          what the statute does and does not support, from
@@ -171,12 +173,10 @@ rules:
       duty to indemnify any party for that party's own negligence.
     fair_alternative_basis: >-
       Fairness ask; no statute found for commercial projects. This includes the
-      bodily injury and property damage wording: it is a fairness ask, not
-      something NRS 40.693 requires. NRS 40.693 is not the legal basis for this
-      wording.
-    source_url: "https://www.leg.state.nv.us/NRS/NRS-040.html#NRS040Sec693"
-    source_citation: "NRS 40.693"
-    source_scope: "applies to residential construction only; sample project is commercial"
+      bodily injury and property damage wording, which is also a fairness ask.
+    source_url: null
+    source_citation: null
+    source_label: "Industry practice; no Nevada statute found for commercial projects"
     source_verified: false
     verified_notes: >-
       Supports: NRS 40.693 limits indemnity and defense provisions imposed on
@@ -186,9 +186,11 @@ rules:
       other non-defect claims. It does not decide the commercial sample clause
       (section 13.1).
     notes: >-
-      SOURCE LIMIT: NRS 40.693 applies to residential construction only, and
-      only to constructional-defect claims under NRS 40.600 to 40.695; the
-      sample project is commercial. COMMERCIAL POSITION UNCONFIRMED: no Nevada
+      basis: general industry practice; no Nevada statute found for commercial
+      projects. NRS 40.693 covers residential construction only; not a source
+      for this commercial wording. (NRS 40.693 also reaches only
+      constructional-defect claims under NRS 40.600 to 40.695; the sample
+      project is commercial.) COMMERCIAL POSITION UNCONFIRMED: no Nevada
       statute on indemnity in commercial construction subcontracts was found.
       A 2013 law-firm article (lead only, not a source of law:
       https://www.jdsupra.com/legalnews/under-construction-june-2013-nevada-i-48227/)

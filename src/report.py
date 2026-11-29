@@ -11,7 +11,7 @@ AI reply. The M2 steps are reused as they are:
 `build_report` then ranks the accepted findings (high -> medium -> low, then
 in contract order), splits off the "unsure" ones, attaches each rule's
 suggested wording and source, and counts what was read, flagged, unsure and
-rejected by the quote check.
+rejected by the checks.
 """
 
 from __future__ import annotations
@@ -53,6 +53,7 @@ class Source:
     url: str | None
     verified: bool
     scope: str | None = None
+    no_statute_label: str | None = None  # rules.yaml source_label, shown when there is no statute
 
     @property
     def is_statute(self) -> bool:
@@ -61,12 +62,12 @@ class Source:
     @property
     def label(self) -> str:
         if not self.is_statute:
-            return INDUSTRY_PRACTICE
+            return self.no_statute_label or INDUSTRY_PRACTICE
         text = self.citation
         if self.scope:
             text += f" ({self.scope})"
         if self.verified:
-            return f"{text}. Verified: the project owner checked this statute."
+            return f"{text}. Verified: checked against the official NRS text."
         return f"{text}. Not yet verified: check the statute before relying on it."
 
 
@@ -122,7 +123,7 @@ class Report:
     def summary_line(self) -> str:
         return (
             f"{_count(self.clauses_read, 'clause')} read, {len(self.flagged)} flagged, "
-            f"{len(self.unsure)} unsure, {self.rejected_count} rejected by the quote check"
+            f"{len(self.unsure)} unsure, {self.rejected_count} rejected by the checks"
         )
 
 
@@ -216,6 +217,7 @@ def _item(finding: dict, rule: dict) -> ReportItem:
             url=rule.get("source_url"),
             verified=bool(rule.get("source_verified")),
             scope=rule.get("source_scope"),
+            no_statute_label=rule.get("source_label"),
         ),
     )
 

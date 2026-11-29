@@ -36,7 +36,7 @@ M1 files:
 
 | Path | What it is |
 | --- | --- |
-| `data/rules.yaml` | 10 rules describing clauses that are often risky for subcontractors. 7 cite a public Nevada source to check against; 3 have `source_url: null` because no Nevada statute was found. 2 are marked `source_verified: true` (signed off by the project owner); the rest are `false` |
+| `data/rules.yaml` | 10 rules describing clauses that are often risky for subcontractors. 6 cite a public Nevada source to check against; 4 have `source_url: null` because no Nevada statute was found (for indemnity: none for commercial projects). 2 are marked `source_verified: true` (signed off by the project owner); the rest are `false` |
 | `data/sample_subcontract.pdf` | An invented 14-page framing subcontract, with page numbers |
 | `data/sample_subcontract.docx` | The same contract as a Word file (its page breaks may differ from the PDF) |
 | `data/answer_key.json` | The 12 planted clauses: 8 risky ones a checker should flag, and 4 it should **not** flag (2 fair clauses and 2 decoys that share warning words but are not risky) |
@@ -105,8 +105,8 @@ or click "Use the sample contract", then click "Check contract". The report
 lists the risky clauses ranked high, then medium, then low. Each card shows
 the rule, the severity in words, the section and page, the exact quoted
 clause, why it hurts the sub, fairer wording to ask for, and the source (a
-Nevada statute and whether it is verified, or "Industry practice; no Nevada
-statute"). Low-confidence findings are shown apart under "Unsure: have a
+Nevada statute and whether it is verified, i.e. checked against the official
+NRS text, or "Industry practice; no Nevada statute"). Low-confidence findings are shown apart under "Unsure: have a
 person check". The report can be downloaded as a PDF.
 
 | File | What it does |
@@ -159,8 +159,9 @@ articles are never sources; where useful they appear in `notes`, labelled
 "lead only, not a source of law". Where no Nevada statute was found,
 `source_url` is `null` and the notes say
 "basis: general industry practice; no Nevada statute found". The indemnity
-rule cites NRS 40.693 with the label "applies to residential construction
-only; sample project is commercial" (`source_scope`).
+rule has no source: its `source_label` reads "Industry practice; no Nevada
+statute found for commercial projects", and its notes say "NRS 40.693 covers
+residential construction only; not a source for this commercial wording."
 
 Each rule also has `source_citation` (the exact subsection), `verified_notes`
 (what the statute does and does not support, from the project owner's reading

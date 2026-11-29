@@ -94,7 +94,7 @@ def test_sample_check_shows_ranked_report(monkeypatch, fake_reply_text):
     assert len(client.calls) == 1
     text = all_text(at)
     assert "Selected: **Sample subcontract \\(invented example\\)**" in text
-    assert "84 clauses read, 7 flagged, 2 unsure, 4 rejected by the quote check" in text
+    assert "84 clauses read, 7 flagged, 2 unsure, 4 rejected by the checks" in text
     assert "Time taken:" in text
     assert "Unsure: have a person check" in text
     assert "few or no numbered sections" not in text
@@ -104,9 +104,12 @@ def test_sample_check_shows_ranked_report(monkeypatch, fake_reply_text):
     assert md.index("Section 5\\.3") < md.index("Section C\\-2") < md.index("Section 5\\.5") \
         < md.index("Unsure: have a person check") < md.index("Section 6\\.5")
     assert "Industry practice; no Nevada statute" in text
+    assert "Verified\\: checked against the official NRS text\\." in text
+    assert "Industry practice; no Nevada statute found for commercial projects" in text
+    assert "project owner checked" not in text and "quote check" not in text
     assert "[Read the statute](https://www.leg.state.nv.us/NRS/" in text
     assert any("Contractor shall pay Subcontractor the approved amount" in c.value for c in at.code)
-    assert "4 AI findings rejected by the quote check" in text
+    assert "4 AI findings rejected by the checks" in text
     assert len(at.get("download_button")) == 1
     assert FAKE_KEY not in text
 
