@@ -35,11 +35,23 @@
 #   verified_notes          what the statute does and does not support, from
 #                           the author's reading of the official page
 #   notes                   limits, doubts and things to double-check
+#
+# Display-only fields (Spanish screen; never sent to the AI, which only gets
+# id, name, plain_meaning, why_it_hurts_the_sub and signals):
+#   name_es                 Spanish rule name
+#   explanation_es          Spanish version of why_it_hurts_the_sub
+#   source_label_es         Spanish source_label (only where source_label is set)
 
 rules:
 
   - id: pay_if_paid
     name: Pay-if-paid / pay-when-paid
+    name_es: "Pago si me pagan / pago cuando me paguen"
+    explanation_es: >-
+      Usted asume el riesgo de que el propietario pague tarde o nunca, aunque no
+      tiene contrato con el propietario ni control sobre los motivos. Una
+      versión de «pago si me pagan» puede significar que nunca cobre por un
+      trabajo terminado.
     plain_meaning: >-
       The general contractor only has to pay you after (pay-when-paid) or only
       if (pay-if-paid) the property owner pays the general contractor first.
@@ -95,6 +107,12 @@ rules:
 
   - id: retainage
     name: Excessive or long-held retainage
+    name_es: "Retención excesiva o retenida demasiado tiempo"
+    explanation_es: >-
+      La retención suele ser igual o mayor que su ganancia en la obra. Si el
+      porcentaje es alto, o solo se libera cuando termina todo el proyecto (lo
+      que puede ser meses después de acabar su trabajo), usted financia el
+      proyecto de su propio bolsillo.
     plain_meaning: >-
       Retainage (also called "retention") is a slice of each payment that the
       general contractor keeps back until later; this rule flags retainage that
@@ -146,6 +164,12 @@ rules:
 
   - id: broad_form_indemnity
     name: Broad-form indemnity
+    name_es: "Indemnización de forma amplia"
+    explanation_es: >-
+      Puede terminar pagando por accidentes y errores que usted no causó, y es
+      posible que su seguro no cubra esa promesa. Un solo reclamo puede superar
+      el valor total de su subcontrato.
+    source_label_es: "Práctica del sector; no se encontró una ley de Nevada para proyectos comerciales"
     plain_meaning: >-
       Indemnity is a promise to pay for someone else's losses; "broad-form"
       indemnity makes you pay for losses even when the general contractor or
@@ -203,6 +227,12 @@ rules:
 
   - id: no_damages_for_delay
     name: No damages for delay
+    name_es: "Sin compensación por retrasos"
+    explanation_es: >-
+      Los retrasos cuestan dinero real: cuadrillas en espera, alquiler de
+      equipo, supervisión prolongada y precios más altos de mano de obra o
+      materiales más adelante. Esta cláusula le pasa todos esos costos a usted,
+      incluso por retrasos que usted no causó.
     plain_meaning: >-
       If the job is delayed, you can get more time but never more money, even
       when the general contractor or owner caused the delay.
@@ -256,6 +286,12 @@ rules:
 
   - id: short_claim_notice
     name: Very short notice deadline for claims
+    name_es: "Plazo de aviso muy corto para reclamos"
+    explanation_es: >-
+      En una obra con mucho trabajo es fácil no cumplir un plazo de 48 horas, y
+      el costo de un problema a menudo no se conoce tan rápido. Perder el plazo
+      puede hacerle perder reclamos legítimos que valen mucho más que el
+      papeleo.
     plain_meaning: >-
       You must give written notice of any request for extra money or time
       within a very short window (for example 48 hours), or you lose the right
@@ -301,6 +337,12 @@ rules:
 
   - id: change_order_only_signed
     name: Changes paid only by signed change order
+    name_es: "Cambios pagados solo con orden de cambio firmada"
+    explanation_es: >-
+      En las obras reales, los superintendentes a menudo ordenan trabajo
+      adicional de palabra para no atrasar el cronograma. Si el papeleo se
+      retrasa, esta cláusula permite al contratista general negarse a pagar un
+      trabajo que pidió y recibió.
     plain_meaning: >-
       A change order is a signed document that changes the work, price or time;
       this rule flags clauses saying you will not be paid for any extra work
@@ -344,6 +386,13 @@ rules:
 
   - id: backcharge_without_notice
     name: Backcharges without notice
+    name_es: "Cargos en contra sin aviso"
+    explanation_es: >-
+      Sin aviso no puede revisar ni disputar el cargo, y sin advertencia antes
+      de que se haga el trabajo pierde la oportunidad de corregir el problema
+      usted mismo, normalmente a un costo mucho menor. Los cargos sin control,
+      más los recargos, pueden consumir en silencio una gran parte del saldo de
+      su contrato.
     plain_meaning: >-
       A backcharge is a cost the general contractor deducts from your payment
       for work it says it did for you (such as cleanup or repairs); this rule
@@ -404,6 +453,11 @@ rules:
 
   - id: unconditional_lien_waiver_before_payment
     name: Unconditional lien waiver before payment
+    name_es: "Renuncia incondicional al gravamen antes del pago"
+    explanation_es: >-
+      Si el cheque nunca llega o rebota, ya habrá renunciado a una de sus
+      herramientas más fuertes para cobrar. Una renuncia condicional, que solo
+      surte efecto cuando el pago se acredita, protege a ambas partes.
     plain_meaning: >-
       A lien is a legal claim against the property that helps unpaid
       contractors get paid; this rule flags clauses that make you sign an
@@ -450,6 +504,11 @@ rules:
 
   - id: termination_for_convenience
     name: Termination for convenience without fair payment
+    name_es: "Terminación por conveniencia sin pago justo"
+    explanation_es: >-
+      Es posible que haya contratado personal, comprado material y rechazado
+      otros trabajos. Si la terminación solo paga el trabajo instalado, o nada,
+      usted absorbe esos costos más la ganancia perdida del resto de la obra.
     plain_meaning: >-
       Termination for convenience lets the general contractor end your
       subcontract at any time for no reason; this rule flags versions that do
@@ -493,6 +552,11 @@ rules:
 
   - id: venue_and_attorney_fees
     name: Out-of-state venue or one-sided attorney fees
+    name_es: "Jurisdicción fuera del estado u honorarios de abogados unilaterales"
+    explanation_es: >-
+      Demandar o defenderse lejos de casa es caro, y una cláusula de honorarios
+      unilateral significa que incluso un reclamo ganado puede costarle más de
+      lo que vale. Juntas, le desaniman a reclamar el dinero que le deben.
     plain_meaning: >-
       Venue is the place where lawsuits must be filed; this rule flags clauses
       forcing disputes into another state's courts, or making only you pay

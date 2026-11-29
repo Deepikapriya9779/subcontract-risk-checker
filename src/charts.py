@@ -4,6 +4,11 @@ Both charts carry a named point selection so the screen can filter on a click
 (st.altair_chart(..., on_select="rerun")). The selected mark stays at full
 strength and the others are dimmed. Severity is always in words in the
 tooltips and legends, never colour alone.
+
+Colours work on both the light and the dark theme: the severity fills are the
+same in both, "no findings" boxes are a translucent grey, and axis labels and
+tooltips are left to Streamlit's chart theme (theme="streamlit"), which
+follows the active app theme in the browser without a rerun.
 """
 
 from __future__ import annotations
@@ -12,7 +17,8 @@ import altair as alt
 import pandas as pd
 
 from src.dashboard import SEVERITIES, SEVERITY_WORD, DashboardData
-from src.ui_style import MUTED, NO_FINDINGS_FILL, SEVERITY_COLOURS, TEXT
+from src.i18n import t, tn
+from src.ui_style import NO_FINDINGS_FILL, NO_FINDINGS_STROKE, SEVERITY_COLOURS, TEXT
 
 PAGE_SELECTION = "page_pick"
 SEVERITY_SELECTION = "severity_pick"
@@ -27,11 +33,11 @@ def _config(chart: alt.TopLevelMixin) -> alt.TopLevelMixin:
     return (
         chart.configure(font=FONT, background="transparent")
         .configure_view(stroke=None)
-        .configure_axis(labelFont=FONT, titleFont=FONT, labelColor=MUTED, grid=False, domain=False, ticks=False)
+        .configure_axis(labelFont=FONT, titleFont=FONT, grid=False, domain=False, ticks=False)
     )
 
 
-def page_strip_frame(data: DashboardData) -> pd.DataFrame:
+def page_strip_frame(data: DashboardData, lang: str = "en") -> pd.DataFrame:
     rows = []
     for p in data.by_page:
         level = SEVERITY_WORD.get(p.top_severity, NONE_WORD) if p.top_severity else NONE_WORD
@@ -39,9 +45,9 @@ def page_strip_frame(data: DashboardData) -> pd.DataFrame:
             "page": p.page,
             "count": p.count,
             "label": str(p.count) if p.count else "",
-            "level": level,
-            "highest": f"{level} risk" if p.count else "None",
-            "risky": f"{p.count} risky clause{'s' if p.count != 1 else ''}" if p.count else "No risky clauses",
+            "level": level,  # colour key (fixed); the tooltip text below is translated
+            "highest": t(f"sev_risk_{p.top_severity}", lang) if p.count else t("chart_none", lang),
+            "risky": tn("chart_risky", p.count, lang) if p.count else t("no_risky_on_page", lang),
             "sections": ", ".join(p.sections) or "–",
             "rules": "; ".join(p.rules) or "–",
             "text_dark": level != SEVERITY_WORD["high"],
@@ -50,9 +56,9 @@ def page_strip_frame(data: DashboardData) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-def page_strip(data: DashboardData) -> alt.TopLevelMixin:
+def page_strip(data: DashboardData, lang: str = "en") -> alt.TopLevelMixin:
     """One small box per contract page, filled with the highest severity found on it."""
-    df = page_strip_frame(data)
+    df = page_strip_frame(data, lang)
     pick = alt.selection_point(name=PAGE_SELECTION, fields=["page"], on="click", clear="dblclick", empty=True)
     many = data.page_count > 30
     x = alt.X(
@@ -62,15 +68,15 @@ def page_strip(data: DashboardData) -> alt.TopLevelMixin:
                       labelExpr="datum.value % 5 == 0 || datum.value == 1 ? datum.label : ''" if many else alt.Undefined),
     )
     tooltip = [
-        alt.Tooltip("page:O", title="Page"),
-        alt.Tooltip("risky:N", title="Findings"),
-        alt.Tooltip("highest:N", title="Highest"),
-        alt.Tooltip("sections:N", title="Sections"),
-        alt.Tooltip("rules:N", title="Rules"),
+        alt.Tooltip("page:O", title=t("chart_page", lang)),
+        alt.Tooltip("risky:N", title=t("chart_findings", lang)),
+        alt.Tooltip("highest:N", title=t("chart_highest", lang)),
+        alt.Tooltip("sections:N", title=t("chart_sections", lang)),
+        alt.Tooltip("rules:N", title=t("chart_rules", lang)),
     ]
     y = alt.Y("row:N", title=None, axis=None)
     base = alt.Chart(df).encode(x=x, y=y, tooltip=tooltip)
-    boxes = base.mark_rect(cornerRadius=6, cursor="pointer", stroke="#E4E7EC", strokeWidth=1).encode(
+    boxes = base.mark_rect(cornerRadius=6, cursor="pointer", stroke=NO_FINDINGS_STROKE, strokeWidth=1).encode(
         color=alt.Color("level:N", scale=alt.Scale(domain=_LEVELS, range=_LEVEL_FILL), legend=None),
         opacity=alt.condition(pick, alt.value(1.0), alt.value(0.28)),
     ).add_params(pick)
@@ -82,30 +88,33 @@ def page_strip(data: DashboardData) -> alt.TopLevelMixin:
     return _config(alt.layer(boxes, counts))
 
 
-def severity_frame(data: DashboardData) -> pd.DataFrame:
+def severity_frame(data: DashboardData, lang: str = "en") -> pd.DataFrame:
     rows, start = [], 0
     for s in SEVERITIES:
         n = data.by_severity.get(s, 0)
         if not n:
             continue
         rows.append({
-            "severity": s, "word": SEVERITY_WORD[s], "count": n,
+            "severity": s, "word": SEVERITY_WORD[s], "count": n,  # word: colour key (fixed)
             "start": start, "end": start + n, "mid": start + n / 2,
-            "label": f"{n} {s}", "dark": s != "high",
-            "what": f"{n} {s}-risk clause{'s' if n != 1 else ''}",
+            "label": t("chart_seg_label", lang, n=n, sev=t(f"sev_lower_{s}", lang)), "dark": s != "high",
+            "word_label": t(f"sev_{s}", lang),
+            "what": tn("chart_sev_count", n, lang, sev=t(f"sev_lower_{s}", lang)),
         })
         start += n
     return pd.DataFrame(rows)
 
 
-def severity_bar(data: DashboardData) -> alt.TopLevelMixin:
+def severity_bar(data: DashboardData, lang: str = "en") -> alt.TopLevelMixin:
     """One horizontal bar split into high / medium / low, with words and counts."""
-    df = severity_frame(data)
+    df = severity_frame(data, lang)
     total = max(data.risky, 1)
     pick = alt.selection_point(name=SEVERITY_SELECTION, fields=["severity"], on="click", clear="dblclick", empty=True)
     x_scale = alt.Scale(domain=[0, total], nice=False, padding=0)
-    tooltip = [alt.Tooltip("word:N", title="Severity"), alt.Tooltip("what:N", title="Findings")]
-    bars = alt.Chart(df).mark_bar(cornerRadius=6, cursor="pointer", stroke="#FFFFFF", strokeWidth=2, height=36).encode(
+    tooltip = [alt.Tooltip("word_label:N", title=t("chart_severity", lang)),
+               alt.Tooltip("what:N", title=t("chart_findings", lang))]
+    # x2Offset leaves a small gap between parts, on any background.
+    bars = alt.Chart(df).mark_bar(cornerRadius=6, cursor="pointer", height=36, x2Offset=-3).encode(
         x=alt.X("start:Q", scale=x_scale, axis=None),
         x2="end:Q",
         color=alt.Color("word:N", scale=alt.Scale(domain=[SEVERITY_WORD[s] for s in SEVERITIES],

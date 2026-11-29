@@ -52,7 +52,8 @@ def test_both_tabs_render_with_real_numbers(checked):
     # Overview: page strip and severity bar, a findings table with one row per risky clause.
     assert len(charts(at)) == 2
     assert len(at.dataframe) == 1 and len(at.dataframe[0].value) == 7
-    assert list(at.dataframe[0].value.columns) == ["Severity", "Rule", "Section", "Page", "Source"]
+    assert list(at.dataframe[0].value.columns) == ["Severity", "Rule", "Section", "Page", "Source",
+                                                   "Why it hurts you"]
     # All findings: one card per finding (7 flagged + 2 unsure), each with a copyable wording box.
     assert "Showing **9 of 9** findings" in markdown_text(at)
     assert len(at.code) == 9
@@ -63,19 +64,19 @@ def test_both_tabs_render_with_real_numbers(checked):
 def test_severity_filter_changes_showing_count(checked):
     at = checked
     severity = next(p for p in at.pills if p.label == "Severity")
-    severity.set_value("High").run()
+    severity.set_value("high").run()
     assert "Showing **5 of 9** findings" in markdown_text(at)
     assert len(at.code) == 5
-    next(p for p in at.pills if p.label == "Severity").set_value("Low").run()
+    next(p for p in at.pills if p.label == "Severity").set_value("low").run()
     assert "Showing **0 of 9** findings" in markdown_text(at)
     assert "No risky clauses match these filters." in all_text(at)
 
 
 def test_source_and_keyword_filters(checked):
     at = checked
-    next(p for p in at.pills if p.label == "Source").set_value("Verified").run()
+    next(p for p in at.pills if p.label == "Source").set_value("verified").run()
     assert "Showing **2 of 9** findings" in markdown_text(at)
-    next(p for p in at.pills if p.label == "Source").set_value("All").run()
+    next(p for p in at.pills if p.label == "Source").set_value("all").run()
     at.text_input[0].input("lien").run()
     assert "Showing **1 of 9** findings" in markdown_text(at)
 
@@ -94,7 +95,7 @@ def test_motion_only_on_first_render_of_a_report(checked):
     at = checked
     assert "rc-fade-up" in html_bodies(at)
     assert "prefers-reduced-motion" in html_bodies(at)
-    next(p for p in at.pills if p.label == "Severity").set_value("High").run()
+    next(p for p in at.pills if p.label == "Severity").set_value("high").run()
     assert "rc-fade-up" not in html_bodies(at)  # filtering does not replay the animation
     assert "Not legal advice" in all_text(at)
 

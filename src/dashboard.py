@@ -16,6 +16,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
+from src.i18n import t, tn
 from src.report import SEVERITY_ORDER, Report, ReportItem
 
 SEVERITIES = ("high", "medium", "low")
@@ -78,13 +79,17 @@ class FindingRow:
     def source_label(self) -> str:
         return SOURCE_LABEL[self.source]
 
-    def matches(self, query: str) -> bool:
-        """Every word of `query` appears somewhere in the finding (case-insensitive)."""
+    def matches(self, query: str, extra: tuple[str, ...] = ()) -> bool:
+        """Every word of `query` appears somewhere in the finding (case-insensitive).
+
+        Searches the English and Spanish rule texts, plus any `extra` text
+        (for example the Spanish translation of the AI's sentence)."""
         it = self.item
         haystack = " ".join(str(x or "") for x in (
             it.rule_name, it.section, it.section_heading, f"page {it.page}", it.quote,
             it.why_it_hurts, it.why_it_hurts_general, it.suggested_wording,
             it.source.citation, self.severity_word, self.source_label,
+            it.rule_name_es, it.why_it_hurts_general_es, *extra,
         )).lower()
         return all(word in haystack for word in query.lower().split())
 
@@ -126,29 +131,21 @@ class DashboardData:
         return [r for r in self.rows if r.unsure]
 
 
-def _plural(n: int, word: str, plural: str | None = None) -> str:
-    return f"{n} {word if n == 1 else (plural or word + 's')}"
-
-
-def summary_sentence(by_severity: dict[str, int], risky: int, unsure: int, rejected: int) -> str:
+def summary_sentence(by_severity: dict[str, int], risky: int, unsure: int, rejected: int,
+                     lang: str = "en") -> str:
     """One plain sentence (or three short ones) built from the real counts."""
     if risky:
-        parts = [f"{by_severity[s]} {s}" for s in SEVERITIES if by_severity.get(s)]
-        text = f"{_plural(risky, 'risky clause')} found: {', '.join(parts)}."
+        parts = ", ".join(t("sum_part", lang, n=by_severity[s], sev=t(f"sev_lower_{s}", lang))
+                          for s in SEVERITIES if by_severity.get(s))
+        text = tn("sum_found", risky, lang, parts=parts)
     else:
-        text = "No risky clauses found."
+        text = t("sum_none", lang)
     if unsure:
-        more = " more" if risky else ""
-        noun = "clause is" if unsure == 1 else "clauses are"
-        text += f" {unsure}{more} {noun} unsure: have a person check."
+        text += tn("sum_unsure_more" if risky else "sum_unsure", unsure, lang)
     if risky or unsure:
-        if rejected:
-            text += (f" Every quote shown was matched to the contract text; "
-                     f"{_plural(rejected, 'AI finding')} {'was' if rejected == 1 else 'were'} rejected by the checks.")
-        else:
-            text += " Every quote was matched to the contract text."
+        text += tn("sum_quotes_shown", rejected, lang) if rejected else t("sum_quotes_all", lang)
     elif rejected:
-        text += f" {_plural(rejected, 'AI finding')} {'was' if rejected == 1 else 'were'} rejected by the checks."
+        text += tn("sum_rejected", rejected, lang)
     return text
 
 
@@ -199,8 +196,11 @@ def filter_findings(
     source: str | None = None,
     page: int | None = None,
     query: str | None = None,
+    extra_text: dict[str, str] | None = None,
 ) -> list[FindingRow]:
     """Keep the findings that match every filter given. None, "" or "all" means no filter.
+
+    `extra_text` maps a row id to more searchable text (e.g. a translated sentence).
 
     The order of `findings` is kept (it is already ranked).
     """
@@ -212,5 +212,5 @@ def filter_findings(
         if (sev in ("", "all") or r.severity == sev)
         and (src in ("", "all") or r.source == src)
         and (page is None or r.page == page)
-        and (not q or r.matches(q))
+        and (not q or r.matches(q, ((extra_text or {}).get(r.id) or "",)))
     ]

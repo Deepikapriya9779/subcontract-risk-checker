@@ -54,6 +54,7 @@ class Source:
     verified: bool
     scope: str | None = None
     no_statute_label: str | None = None  # rules.yaml source_label, shown when there is no statute
+    no_statute_label_es: str | None = None  # rules.yaml source_label_es (Spanish screen only)
 
     @property
     def is_statute(self) -> bool:
@@ -86,6 +87,8 @@ class ReportItem:
     suggested_wording: str
     wording_basis: str | None
     source: Source
+    rule_name_es: str | None = None            # rules.yaml name_es (Spanish screen only)
+    why_it_hurts_general_es: str | None = None  # rules.yaml explanation_es (Spanish screen only)
 
     @property
     def severity_label(self) -> str:
@@ -221,7 +224,11 @@ def _item(finding: dict, rule: dict) -> ReportItem:
             verified=bool(rule.get("source_verified")),
             scope=rule.get("source_scope"),
             no_statute_label=rule.get("source_label"),
+            no_statute_label_es=rule.get("source_label_es"),
         ),
+        rule_name_es=rule.get("name_es"),
+        why_it_hurts_general_es=" ".join(str(rule["explanation_es"]).split())
+        if rule.get("explanation_es") else None,
     )
 
 

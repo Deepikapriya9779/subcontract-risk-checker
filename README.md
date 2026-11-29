@@ -118,16 +118,32 @@ for severity, source and a keyword search. A "Reviewed" tick box on each
 finding is a reading aid for the current session only; it is not saved.
 Everything shown is counted from the report: there is no risk score.
 
+**Theme and language.** The hero has a System / Light / Dark switch (default
+System, which follows the device) and an EN / ES switch (default English).
+Streamlit 1.67 cannot change its theme from Python, so the switch clicks the
+matching item in Streamlit's own menu (top right; it offers the same choice).
+That changes every widget, the charts and the custom CSS at once, without a
+reload. In Spanish, the screen text, severity words, source labels, rule names
+and "In general" explanations are in Spanish (rule texts come from the
+display-only `name_es` / `explanation_es` fields in `rules.yaml`, which are
+never sent to the AI). The AI's one-sentence reasons are translated with one
+extra Claude call the first time Spanish is chosen for a report, cached for the
+session, and labelled "Traducción automática"; if that call fails, the English
+sentence is shown. The contract quotes, the suggested wording, the "Basis for
+the wording" notes and the PDF report stay in English.
+
 | File | What it does |
 | --- | --- |
 | `app.py` | The Streamlit screen: password gate, choosing a contract, the check, the report |
 | `src/report.py` | Runs M2 on PDF bytes held in memory and builds the ranked report and summary line |
 | `src/dashboard.py` | Counts by severity, source and page, the summary sentence and the filters (no Streamlit import) |
 | `src/charts.py` | The page strip and severity bar (Altair), both clickable |
-| `src/ui_style.py` | Colours, the one extra CSS block (including motion, off for "reduce motion"), escaped HTML helpers |
+| `src/ui_style.py` | Colours, the one extra CSS block (light and dark, motion off for "reduce motion"), escaped HTML helpers, the theme switch script |
+| `src/i18n.py` | All screen text in English and Spanish |
+| `src/translate.py` | The one extra call that translates the AI's reasons into Spanish |
 | `src/pdf_export.py` | Writes the report as a PDF (reportlab) |
 | `src/settings.py` | Reads secrets (st.secrets, then environment variables) and the password gate logic |
-| `.streamlit/config.toml` | 20 MB upload limit, generic error messages in the browser, no usage stats, and the theme (Inter font, colours) |
+| `.streamlit/config.toml` | 20 MB upload limit, generic error messages in the browser, no usage stats, minimal toolbar (no Stop / Rerun / Deploy), and the light and dark themes |
 | `.streamlit/secrets.example.toml` | Placeholders; copy to `.streamlit/secrets.toml` (git-ignored) |
 
 Settings, read from `.streamlit/secrets.toml` (or the Secrets box on
@@ -136,7 +152,8 @@ Streamlit Community Cloud) first, then from environment variables:
 - `RISK_CHECKER_API_KEY`: the Claude API key (`ANTHROPIC_API_KEY` also works).
   It is never shown on screen; error messages have it removed.
 - `APP_PASSWORD`: if set, nothing runs until it is entered. If not set, the
-  app runs without a gate and shows a small warning (fine for local use only).
+  app runs without a gate and logs a warning once in the server console
+  (fine for local use only).
 - `CLAUDE_MODEL`: optional model override.
 
 Privacy: uploaded contracts are read in memory only. They are never written
