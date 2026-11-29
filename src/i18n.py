@@ -198,6 +198,7 @@ EN: dict[str, str] = {
     "not_available": "n/a",
     "translating": "Translating the explanations into Spanish…",
     "footer_translation": "Machine translation; not reviewed by a translator.",
+    "engineered_by": "Engineered by {name}",
 }
 
 ES: dict[str, str] = {
@@ -376,6 +377,7 @@ ES: dict[str, str] = {
     "not_available": "n/d",
     "translating": "Traduciendo las explicaciones al español…",
     "footer_translation": "Traducción automática; no revisada por un traductor.",
+    "engineered_by": "Desarrollado por {name}",
 }
 
 STRINGS = {"en": EN, "es": ES}

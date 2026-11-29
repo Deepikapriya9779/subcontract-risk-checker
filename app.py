@@ -69,6 +69,7 @@ SAMPLE_NAME = "Sample subcontract (invented example)"  # also the name in the (E
 WRONG_PASSWORD_DELAY_SECONDS = 1.0
 CHECK_STEPS = ("step_read", "step_find", "step_verify")
 THEMES = ("system", "light", "dark")
+AUTHOR = "Deepika Priya Kuntilla"
 
 log = get_logger(__name__)
 
@@ -108,6 +109,11 @@ def es() -> bool:
 
 def display_name(name: str) -> str:
     return tr("sample_name") if name == SAMPLE_NAME else name
+
+
+def credit_line() -> None:
+    """Bottom line of every screen: who built the tool."""
+    st.html(f'<div class="rc-credit">{esc(tr("engineered_by", name=AUTHOR))}</div>')
 
 
 def card_title(title: str, sub: str = "") -> None:
@@ -177,6 +183,7 @@ def password_gate() -> None:
             st.rerun()
         time.sleep(WRONG_PASSWORD_DELAY_SECONDS)  # slows down guessing
         st.error(tr("pw_wrong"))
+    credit_line()
     st.stop()
 
 
@@ -647,6 +654,7 @@ def main() -> None:
         st.error(st.session_state.check_error)
     if st.session_state.get("report") is not None:
         show_report(st.session_state.report, st.session_state.report_pdf)
+    credit_line()
 
 
 main()

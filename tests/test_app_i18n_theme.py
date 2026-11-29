@@ -135,3 +135,17 @@ def test_no_password_warning_on_screen():
     at = new_app().run()
     assert "APP_PASSWORD" not in all_text(at)
     assert "APP_PASSWORD" not in html_text(at)
+
+
+def test_credit_line_at_the_bottom_in_both_languages(client):
+    at = run_sample_check(new_app())
+    credits = [h.proto.body for h in at.html if h.proto.body.startswith("<div class=\"rc-credit\">")]
+    assert credits == ['<div class="rc-credit">Engineered by Deepika Priya Kuntilla</div>']
+    switch_language(at, "es")
+    assert "Desarrollado por Deepika Priya Kuntilla" in html_text(at)
+
+
+def test_credit_line_on_the_password_screen(monkeypatch):
+    monkeypatch.setenv("APP_PASSWORD", "pw")
+    at = new_app().run()
+    assert "Engineered by Deepika Priya Kuntilla" in html_text(at)

@@ -361,6 +361,12 @@ _CSS = """
   background: var(--rc-pill-bg) !important; border-color: var(--rc-indigo) !important; color: var(--rc-pill-text) !important;
 }
 
+/* Bottom credit line */
+.rc-credit {
+  margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--rc-border);
+  text-align: center; font-size: 13px; color: var(--rc-muted); letter-spacing: .01em;
+}
+
 /* Visible focus rings for keyboard users */
 a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible,
 [tabindex]:focus-visible, [role="tab"]:focus-visible {
