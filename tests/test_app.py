@@ -45,13 +45,14 @@ def run_sample_check(at: AppTest) -> AppTest:
 
 # ------------------------------------------------------------------ first screen and password gate
 
-def test_first_screen_without_password_shows_notice_and_warning():
+def test_first_screen_without_password_shows_notice_but_no_warning():
     at = new_app().run()
     assert not at.exception
     assert at.title[0].value == "Subcontract Risk Checker"
     text = all_text(at)
     assert "Not legal advice" in text and "attorney" in text
-    assert "No APP_PASSWORD is set" in text
+    # The no-password warning goes to the server console only, not the screen.
+    assert "No APP_PASSWORD is set" not in text
     assert button(at, "Check contract").disabled  # nothing chosen yet
 
 

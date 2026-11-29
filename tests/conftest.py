@@ -8,13 +8,52 @@ import pytest
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures"
 
+# Settings the app reads from secrets.toml or the environment. Tests start with
+# none of them; a test that needs one sets it itself (monkeypatch.setenv or
+# AppTest's at.secrets[...]).
+APP_SETTINGS = ("RISK_CHECKER_API_KEY", "ANTHROPIC_API_KEY", "APP_PASSWORD", "CLAUDE_MODEL")
+
+try:
+    from streamlit.errors import StreamlitSecretNotFoundError
+    from streamlit.runtime.secrets import Secrets
+
+    ORIGINAL_SECRETS_PARSE = Secrets._parse  # kept so a test can prove a file would be read
+except ImportError:  # streamlit not installed: nothing to isolate
+    Secrets = None
+    ORIGINAL_SECRETS_PARSE = None
+
+
+def _parse_without_files(self):
+    """Stand-in for Secrets._parse: never read secrets.toml from disk.
+
+    Secrets that a test sets on purpose (AppTest's at.secrets) are kept. A
+    real .streamlit/secrets.toml or ~/.streamlit/secrets.toml is ignored, and
+    nothing from it is copied into os.environ (Streamlit does that on parse).
+    """
+    if self._secrets is not None:
+        return self._secrets
+    raise StreamlitSecretNotFoundError("Secrets files are ignored in tests.", error_id="no-secrets-found")
+
 
 @pytest.fixture(autouse=True)
-def no_real_api(monkeypatch):
-    """Remove the API key and make the real client impossible to build."""
-    monkeypatch.delenv("RISK_CHECKER_API_KEY", raising=False)
-    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
-    monkeypatch.delenv("CLAUDE_MODEL", raising=False)
+def isolated_settings(monkeypatch):
+    """Ignore any local secrets.toml and any real keys or password in the environment."""
+    for name in APP_SETTINGS:
+        monkeypatch.delenv(name, raising=False)
+    if Secrets is not None:
+        import streamlit as st
+        from streamlit.runtime import secrets as secrets_module
+
+        monkeypatch.setattr(Secrets, "_parse", _parse_without_files)
+        # A fresh, empty st.secrets, in case something parsed a real file earlier.
+        fresh = Secrets()
+        monkeypatch.setattr(st, "secrets", fresh)
+        monkeypatch.setattr(secrets_module, "secrets_singleton", fresh)
+
+
+@pytest.fixture(autouse=True)
+def no_real_api(monkeypatch, isolated_settings):
+    """Make the real client impossible to build (keys are already removed above)."""
     try:
         import anthropic
     except ImportError:

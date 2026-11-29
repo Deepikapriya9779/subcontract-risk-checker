@@ -54,6 +54,7 @@ class Source:
     verified: bool
     scope: str | None = None
     no_statute_label: str | None = None  # rules.yaml source_label, shown when there is no statute
+    no_statute_label_es: str | None = None  # rules.yaml source_label_es (Spanish screen only)
 
     @property
     def is_statute(self) -> bool:
@@ -86,6 +87,8 @@ class ReportItem:
     suggested_wording: str
     wording_basis: str | None
     source: Source
+    rule_name_es: str | None = None            # rules.yaml name_es (Spanish screen only)
+    why_it_hurts_general_es: str | None = None  # rules.yaml explanation_es (Spanish screen only)
 
     @property
     def severity_label(self) -> str:
@@ -110,6 +113,7 @@ class Report:
     seconds: float | None = None
     model: str | None = None
     created_at: datetime = field(default_factory=datetime.now)
+    page_count: int | None = None  # pages in the PDF (for the screen's page strip)
 
     @property
     def rejected_count(self) -> int:
@@ -157,6 +161,7 @@ class CheckResult:
     rejected: list[dict]
     model: str | None
     seconds: float
+    page_count: int | None = None
 
 
 def check_contract(
@@ -192,6 +197,7 @@ def check_contract(
         rejected=checked.rejected,
         model=ai.model_served or ai.model_requested,
         seconds=time.perf_counter() - started,
+        page_count=len(pages),
     )
 
 
@@ -208,7 +214,8 @@ def _item(finding: dict, rule: dict) -> ReportItem:
         page=finding["page"],
         quote=finding["quote"],
         why_it_hurts=finding.get("reason") or "",
-        why_it_hurts_general=" ".join(str(rule.get("why_it_hurts_the_sub", "")).split()),
+        # rules.yaml "explanation" is a display-only override (why_it_hurts_the_sub is also sent to the AI).
+        why_it_hurts_general=" ".join(str(rule.get("explanation") or rule.get("why_it_hurts_the_sub", "")).split()),
         suggested_wording=" ".join(str(rule.get("fair_alternative", "")).split()),
         wording_basis=" ".join(str(rule["fair_alternative_basis"]).split())
         if rule.get("fair_alternative_basis") else None,
@@ -218,7 +225,11 @@ def _item(finding: dict, rule: dict) -> ReportItem:
             verified=bool(rule.get("source_verified")),
             scope=rule.get("source_scope"),
             no_statute_label=rule.get("source_label"),
+            no_statute_label_es=rule.get("source_label_es"),
         ),
+        rule_name_es=rule.get("name_es"),
+        why_it_hurts_general_es=" ".join(str(rule["explanation_es"]).split())
+        if rule.get("explanation_es") else None,
     )
 
 
@@ -244,6 +255,7 @@ def build_report(
     contract_name: str,
     seconds: float | None = None,
     model: str | None = None,
+    page_count: int | None = None,
 ) -> Report:
     rules_by_id = {r["id"]: r for r in rules}
     section_order = {c.section: i for i, c in enumerate(clauses)}
@@ -266,11 +278,12 @@ def build_report(
         ],
         seconds=seconds,
         model=model,
+        page_count=page_count or max((p for c in clauses for p in [c.page, *c.pages]), default=0) or None,
     )
 
 
 def report_from_check(result: CheckResult, rules: list[dict], contract_name: str) -> Report:
     return build_report(
         result.accepted, result.rejected, result.clauses, rules, contract_name,
-        seconds=result.seconds, model=result.model,
+        seconds=result.seconds, model=result.model, page_count=result.page_count,
     )

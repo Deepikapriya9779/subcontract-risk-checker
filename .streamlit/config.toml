@@ -7,8 +7,82 @@ maxUploadSize = 20
 [client]
 # Show only generic error messages in the browser; details go to the server log.
 showErrorDetails = "none"
-# Hide developer options (rerun, clear cache, deploy) from viewers.
-toolbarMode = "viewer"
+# Hide the toolbar's developer options (Stop, Rerun, Deploy, clear cache).
+# "minimal" keeps only the menu items set in st.set_page_config (About), plus
+# Streamlit's own Light / Dark / System theme choice.
+toolbarMode = "minimal"
 
 [browser]
 gatherUsageStats = false
+
+# Look and feel. Shared settings in [theme]; colours in [theme.light] and
+# [theme.dark]. With both sections set, Streamlit follows the device setting
+# by default and its menu offers Light / Dark / System. Badge colours:
+# red = high risk, orange = medium risk or "statute, not yet verified",
+# gray = low risk or industry practice, green = verified statute.
+# Extra CSS is in src/ui_style.py.
+[theme]
+font = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+codeFont = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+codeFontSize = "15px"
+headingFontWeights = [600, 600, 600, 600, 600, 600]
+linkUnderline = false
+showWidgetBorder = true
+baseRadius = "12px"
+buttonRadius = "8px"
+metricValueFontWeight = 600
+metricValueFontSize = "30px"
+
+[theme.light]
+primaryColor = "#1D2B53"
+backgroundColor = "#F7F8FA"
+secondaryBackgroundColor = "#F2F4F7"
+textColor = "#101828"
+linkColor = "#4F46E5"
+borderColor = "#E4E7EC"
+codeBackgroundColor = "#F5F7FF"
+codeTextColor = "#101828"
+dataframeBorderColor = "#E4E7EC"
+dataframeHeaderBackgroundColor = "#F7F8FA"
+redColor = "#D92D20"
+redBackgroundColor = "#FEF3F2"
+redTextColor = "#B42318"
+orangeColor = "#F79009"
+orangeBackgroundColor = "#FFFAEB"
+orangeTextColor = "#B54708"
+grayColor = "#98A2B3"
+grayBackgroundColor = "#F2F4F7"
+grayTextColor = "#344054"
+greenColor = "#17B26A"
+greenBackgroundColor = "#ECFDF3"
+greenTextColor = "#067647"
+blueColor = "#4F46E5"
+blueBackgroundColor = "#F5F7FF"
+blueTextColor = "#3538CD"
+
+[theme.dark]
+primaryColor = "#6172F3"
+backgroundColor = "#0C111D"
+secondaryBackgroundColor = "#1F242F"
+textColor = "#F5F5F6"
+linkColor = "#8098F9"
+borderColor = "#333741"
+codeBackgroundColor = "#1A1F3A"
+codeTextColor = "#F5F5F6"
+dataframeBorderColor = "#333741"
+dataframeHeaderBackgroundColor = "#161B26"
+redColor = "#F04438"
+redBackgroundColor = "#55160C"
+redTextColor = "#FDA29B"
+orangeColor = "#F79009"
+orangeBackgroundColor = "#4E1D09"
+orangeTextColor = "#FEC84B"
+grayColor = "#85888E"
+grayBackgroundColor = "#1F242F"
+grayTextColor = "#CECFD2"
+greenColor = "#47CD89"
+greenBackgroundColor = "#053321"
+greenTextColor = "#75E0A7"
+blueColor = "#6172F3"
+blueBackgroundColor = "#161B26"
+blueTextColor = "#A4BCFD"
