@@ -65,9 +65,35 @@ EN: dict[str, str] = {
     "err_ai": "The AI step failed",
     "err_ai_detail": "The AI step failed: {detail}",
     "err_check": "The check failed",
-    "err_check_detail": "The check failed ({kind}): {detail}",
+    "err_pdf_unreadable": "This file could not be read as a PDF.",
+    "err_pdf_password": "This PDF is password-protected. Remove the password and try again.",
+    "err_pdf_no_text": ("No text could be read from this PDF. It may be a scanned image; "
+                        "the tool needs a PDF with selectable text."),
+    "err_pdf_too_many_pages": ("This PDF has {pages} pages. The tool reads contracts of up to {max_pages} "
+                               "pages; split it or upload the subcontract part only."),
+    "err_pdf_too_much_text": ("This contract has about {chars:,} characters of text. The tool reads up to "
+                              "{max_chars:,} (about {max_pages} dense pages); upload the subcontract part only."),
+    "err_api_timeout": "The AI took too long to answer. Please try again in a minute.",
+    "err_api_connection": "The app could not reach the AI service. Check the connection and try again.",
+    "err_api_rate_limit": "The AI service is busy right now (too many requests). Please wait a minute and try again.",
+    "err_api_overloaded": "The AI service is overloaded right now. Please try again in a few minutes.",
+    "err_api_auth": "The app's API key was not accepted. If you run this app, check RISK_CHECKER_API_KEY.",
+    "err_api_credit": "The app's AI account has no credit left. If you run this app, check its billing.",
+    "err_api_model": "The AI model name was not found. If you run this app, check CLAUDE_MODEL.",
+    "err_api_other": "Something went wrong while talking to the AI. Please try again.",
+    "err_api_logged": "Details are in the server log.",
+    "limit_session": ("You have used all {n} checks for this session. Thank you for trying the tool! "
+                      "To check more contracts, ask the person who shared it with you."),
+    "limit_day": "The tool has reached its limit of {n} checks for today. Please try again tomorrow.",
+    "checks_left_one": "1 check left in this session.",
+    "checks_left_other": "{n} checks left in this session.",
+    "not_set_up_heading": "This app is not set up yet",
+    "not_set_up": ("It needs a password before it can be used online. If you run this app, add "
+                   "APP_PASSWORD in its Secrets settings and reload the page."),
     # report header
     "report": "Report",
+    "results_notice": ("Not legal advice. Have an attorney licensed in the project's state review "
+                       "the contract before you sign."),
     "checked_in": "Checked in {seconds:.1f} seconds · ",
     "download_pdf": "Download PDF report",
     "pdf_english_note": "The PDF report is in English.",
@@ -248,8 +274,38 @@ ES: dict[str, str] = {
     "err_ai": "Falló el paso de IA",
     "err_ai_detail": "Falló el paso de IA: {detail}",
     "err_check": "Falló la revisión",
-    "err_check_detail": "Falló la revisión ({kind}): {detail}",
+    "err_pdf_unreadable": "Este archivo no se pudo leer como PDF.",
+    "err_pdf_password": "Este PDF está protegido con contraseña. Quite la contraseña y vuelva a intentarlo.",
+    "err_pdf_no_text": ("No se pudo leer texto de este PDF. Puede ser una imagen escaneada; "
+                        "la herramienta necesita un PDF con texto seleccionable."),
+    "err_pdf_too_many_pages": ("Este PDF tiene {pages} páginas. La herramienta lee contratos de hasta "
+                               "{max_pages} páginas; divídalo o suba solo la parte del subcontrato."),
+    "err_pdf_too_much_text": ("Este contrato tiene unos {chars:,} caracteres de texto. La herramienta lee hasta "
+                              "{max_chars:,} (unas {max_pages} páginas densas); suba solo la parte del subcontrato."),
+    "err_api_timeout": "La IA tardó demasiado en responder. Vuelva a intentarlo en un minuto.",
+    "err_api_connection": "La aplicación no pudo conectar con el servicio de IA. Revise la conexión y vuelva a intentarlo.",
+    "err_api_rate_limit": ("El servicio de IA está ocupado (demasiadas solicitudes). Espere un minuto "
+                           "y vuelva a intentarlo."),
+    "err_api_overloaded": "El servicio de IA está sobrecargado. Vuelva a intentarlo en unos minutos.",
+    "err_api_auth": ("La clave de API de la aplicación no fue aceptada. Si usted administra esta aplicación, "
+                     "revise RISK_CHECKER_API_KEY."),
+    "err_api_credit": ("La cuenta de IA de la aplicación no tiene saldo. Si usted administra esta aplicación, "
+                       "revise la facturación."),
+    "err_api_model": ("No se encontró el modelo de IA. Si usted administra esta aplicación, "
+                      "revise CLAUDE_MODEL."),
+    "err_api_other": "Algo salió mal al comunicarse con la IA. Vuelva a intentarlo.",
+    "err_api_logged": "Los detalles están en el registro del servidor.",
+    "limit_session": ("Ya usó las {n} revisiones de esta sesión. ¡Gracias por probar la herramienta! "
+                      "Para revisar más contratos, pregunte a la persona que se la compartió."),
+    "limit_day": "La herramienta llegó a su límite de {n} revisiones por hoy. Vuelva a intentarlo mañana.",
+    "checks_left_one": "Queda 1 revisión en esta sesión.",
+    "checks_left_other": "Quedan {n} revisiones en esta sesión.",
+    "not_set_up_heading": "Esta aplicación aún no está configurada",
+    "not_set_up": ("Necesita una contraseña antes de poder usarse en línea. Si usted administra esta "
+                   "aplicación, agregue APP_PASSWORD en su configuración de Secrets y recargue la página."),
     "report": "Informe",
+    "results_notice": ("No es asesoría legal. Pida a un abogado con licencia en el estado del proyecto "
+                       "que revise el contrato antes de firmar."),
     "checked_in": "Revisado en {seconds:.1f} segundos · ",
     "download_pdf": "Descargar informe PDF",
     "pdf_english_note": "El informe PDF está en inglés por ahora.",

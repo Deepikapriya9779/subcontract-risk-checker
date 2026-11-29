@@ -1,8 +1,12 @@
-reportlab
-python-docx
-pypdf
-pyyaml
-pytest
+# Every package is pinned (==) so Streamlit Community Cloud installs exactly
+# what the tests ran on. Upgrade deliberately: change a pin, run pytest and
+# the manual checks in MANUAL_TESTS.md, then commit.
 anthropic==2.14.0
 streamlit==1.67.0
 altair==6.3.0
+pandas==3.1.1
+pypdf==7.2.0
+reportlab==5.1.2
+python-docx==1.2.0
+PyYAML==6.0.4
+pytest==9.2.0

@@ -50,11 +50,22 @@ wording was written for this project and is not copied from any real contract.
 
 ## How to run
 
-You need Python 3.10 or newer.
+You need Python 3.10 or newer (the tests run on 3.13). Every package in
+`requirements.txt` is pinned to an exact version.
+
+macOS / Linux:
 
 ```bash
 python -m venv .venv
-source .venv/bin/activate        # Windows: .venv\Scripts\activate
+source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+Windows (PowerShell):
+
+```powershell
+py -3.13 -m venv .venv
+.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 ```
 
@@ -78,6 +89,13 @@ export RISK_CHECKER_API_KEY=...       # or ANTHROPIC_API_KEY; never commit it; .
 export CLAUDE_MODEL=claude-sonnet-5-5 # optional, this is the default
 python -m src.evaluate --runs 3
 ```
+
+On Windows (PowerShell), set the variables for the current window with
+`$env:RISK_CHECKER_API_KEY = "sk-ant-..."` instead of `export`.
+
+Checks that need the real API (the sample contract, a prompt-injection test
+PDF, the Spanish translation, a scanned PDF) are listed, with the expected
+results, in `MANUAL_TESTS.md`.
 
 It prints, for each run: risky clauses found (out of 8), fair clauses wrongly
 flagged (out of 4), wrong rule matches, section and page accuracy, flags on
@@ -142,7 +160,8 @@ the wording" notes and the PDF report stay in English.
 | `src/i18n.py` | All screen text in English and Spanish |
 | `src/translate.py` | The one extra call that translates the AI's reasons into Spanish |
 | `src/pdf_export.py` | Writes the report as a PDF (reportlab) |
-| `src/settings.py` | Reads secrets (st.secrets, then environment variables) and the password gate logic |
+| `src/settings.py` | Reads secrets (st.secrets, then environment variables), the password gate logic, the API client (timeout) and plain-language API error messages |
+| `src/limits.py` | Per-session and per-day limits on the number of checks |
 | `.streamlit/config.toml` | 20 MB upload limit, generic error messages in the browser, no usage stats, minimal toolbar (no Stop / Rerun / Deploy), and the light and dark themes |
 | `.streamlit/secrets.example.toml` | Placeholders; copy to `.streamlit/secrets.toml` (git-ignored) |
 
@@ -154,11 +173,31 @@ Streamlit Community Cloud) first, then from environment variables:
 - `APP_PASSWORD`: if set, nothing runs until it is entered. If not set, the
   app runs without a gate and logs a warning once in the server console
   (fine for local use only).
+- `REQUIRE_PASSWORD`: when on, a missing `APP_PASSWORD` stops the app with
+  "This app is not set up yet" instead of running it open. It is on
+  automatically on Streamlit Community Cloud and off on your own computer;
+  set `"true"` or `"false"` to override.
 - `CLAUDE_MODEL`: optional model override.
+- `MAX_CHECKS_PER_SESSION` (default 10) and `MAX_CHECKS_PER_DAY` (default 100,
+  shared by all visitors of one running app): optional limits on how many
+  contracts can be checked, so nobody can run up the API bill.
+
+**Limits.** A contract can have at most 60 pages and about 250,000 characters
+of text (a dense 60-page contract); larger ones get a plain message and are not
+sent to the AI. Scanned PDFs (no selectable text) and PDFs that need a password
+to open are refused with a plain message. PDFs locked only against editing are
+read normally. Each AI call times out after 3 minutes (one retry).
+
+**Deploying.** See `DEPLOY_CHECKLIST.md` for the step-by-step Streamlit
+Community Cloud deploy (secrets, password, spending limit, waking the app
+before a demo, local backup). The pre-deployment audit and its open decisions
+are in `AUDIT.md`.
 
 Privacy: uploaded contracts are read in memory only. They are never written
-to disk and are not kept between sessions; the report lives only in that
-browser session's memory.
+to disk or to the logs and are not kept between sessions; the report lives
+only in that browser session's memory. The contract text is sent to the
+Claude API to be checked. The page loads the Inter font from Google Fonts
+(fonts.googleapis.com, fonts.gstatic.com); it makes no other outside requests.
 
 ## Terms used in this project
 

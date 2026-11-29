@@ -172,6 +172,11 @@ def progress_html(done: int, total: int, label: str) -> str:
 THEME_MENU_ITEM = {"system": "System", "light": "Light", "dark": "Dark"}
 
 
+def script_json(value) -> str:
+    """JSON for inside a <script>: "<" is escaped, so no text can ever close the script tag."""
+    return json.dumps(value).replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
+
+
 def theme_script(choice: str) -> str:
     """Switch Streamlit's own theme (System / Light / Dark) from the in-app toggle.
 
@@ -181,7 +186,7 @@ def theme_script(choice: str) -> str:
     page reload, so the report on screen is kept. If the menu is not there
     (for example a host hides it), nothing happens.
     """
-    item = json.dumps(f'[data-testid="stMainMenuItem-theme-{THEME_MENU_ITEM.get(choice, "System")}"]')
+    item = script_json(f'[data-testid="stMainMenuItem-theme-{THEME_MENU_ITEM.get(choice, "System")}"]')
     return """<script>
 (function () {
   var doc = document, tries = 0, btn = null;
@@ -336,6 +341,8 @@ _CSS = """
 /* Report header (the scroll to the report stops below Streamlit's 60 px top bar) */
 .st-key-rc_head { scroll-margin-top: 76px; }
 .st-key-rc_head h3 { font-size: 22px; line-height: 1.3; padding: 2px 0 0; }
+/* Short not-legal-advice line in the report header (still on screen after the scroll to the report) */
+.st-key-head_notice p { color: var(--rc-notice-text); font-size: 14px; line-height: 1.5; margin: 0; }
 
 /* Card titles, empty detail panel */
 .rc-card-title { font-size: 16px; font-weight: 600; color: var(--rc-text); line-height: 1.4; }
@@ -541,8 +548,8 @@ def report_script(kpi_values: list[str]) -> str:
       tab content fades in on a tab switch but never on a rerun, and the row
       hover band for the Overview findings table (a canvas CSS cannot reach).
     """
-    cfg = json.dumps({"values": [str(v) for v in kpi_values], "dur": COUNT_UP_MS,
-                      "start": REVEAL_KPI_MS, "step": STAGGER_MS})
+    cfg = script_json({"values": [str(v) for v in kpi_values], "dur": COUNT_UP_MS,
+                       "start": REVEAL_KPI_MS, "step": STAGGER_MS})
     return r"""<script>
 (function () {
   var doc = document, cfg = CFG;
