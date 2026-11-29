@@ -39,7 +39,11 @@
 # Display-only fields (Spanish screen; never sent to the AI, which only gets
 # id, name, plain_meaning, why_it_hurts_the_sub and signals):
 #   name_es                 Spanish rule name
-#   explanation_es          Spanish version of why_it_hurts_the_sub
+#   explanation             optional English "In general" text for the screen and
+#                           PDF, used instead of why_it_hurts_the_sub when the
+#                           latter is worded for the sample contract (that field
+#                           is sent to the AI, so it is left unchanged)
+#   explanation_es          Spanish "In general" text
 #   source_label_es         Spanish source_label (only where source_label is set)
 
 rules:
@@ -287,11 +291,15 @@ rules:
   - id: short_claim_notice
     name: Very short notice deadline for claims
     name_es: "Plazo de aviso muy corto para reclamos"
+    explanation: >-
+      On a busy job it is easy to miss a very short deadline of a few hours or
+      days, and the cost of a problem is often not known that fast. Missing the
+      deadline can forfeit legitimate claims worth far more than the paperwork.
     explanation_es: >-
-      En una obra con mucho trabajo es fácil no cumplir un plazo de 48 horas, y
-      el costo de un problema a menudo no se conoce tan rápido. Perder el plazo
-      puede hacerle perder reclamos legítimos que valen mucho más que el
-      papeleo.
+      En una obra con mucho trabajo es fácil no cumplir un plazo muy corto de
+      unas pocas horas o días, y el costo de un problema a menudo no se conoce
+      tan rápido. Perder el plazo puede hacerle perder reclamos legítimos que
+      valen mucho más que el papeleo.
     plain_meaning: >-
       You must give written notice of any request for extra money or time
       within a very short window (for example 48 hours), or you lose the right

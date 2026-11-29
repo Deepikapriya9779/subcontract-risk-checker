@@ -66,6 +66,26 @@ def test_every_rule_has_spanish_display_texts():
             assert rule["source_label_es"].strip(), rule["id"]
 
 
+def test_displayed_explanations_are_general_not_tied_to_the_sample():
+    """The "In general" texts must suit any contract: no deadlines, amounts or percentages."""
+    for rule in load_rules(ROOT / "data" / "rules.yaml"):
+        shown_en = rule.get("explanation") or rule["why_it_hurts_the_sub"]
+        for text in (shown_en, rule["explanation_es"], rule["name"], rule["name_es"]):
+            assert not any(ch.isdigit() for ch in text), (rule["id"], text)
+
+
+def test_short_claim_notice_explanation_is_deadline_neutral():
+    from src.report import _item
+    rule = next(r for r in load_rules(ROOT / "data" / "rules.yaml") if r["id"] == "short_claim_notice")
+    item = _item({"rule_id": rule["id"], "severity": "high", "status": "flagged", "section": "1",
+                  "page": 1, "quote": "q"}, rule)
+    assert item.why_it_hurts_general.startswith("On a busy job it is easy to miss a very short deadline "
+                                                "of a few hours or days")
+    assert "48" not in item.why_it_hurts_general and "48" not in item.why_it_hurts_general_es
+    # The text sent to the AI is unchanged.
+    assert "48-hour deadline" in rule["why_it_hurts_the_sub"]
+
+
 def test_spanish_display_texts_are_never_sent_to_the_ai():
     rules = load_rules(ROOT / "data" / "rules.yaml")
     message = build_user_message([{"section": "1.1", "text": "x"}], rules)
@@ -73,6 +93,7 @@ def test_spanish_display_texts_are_never_sent_to_the_ai():
         assert rule["name_es"] not in message
         assert rule["explanation_es"].split(".")[0] not in message
     assert "name_es" not in message and "explanation_es" not in message
+    assert '"explanation"' not in message and "very short deadline of a few hours" not in message
 
 
 # ------------------------------------------------------------------ translation call (fake client)

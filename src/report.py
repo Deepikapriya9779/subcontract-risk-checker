@@ -214,7 +214,8 @@ def _item(finding: dict, rule: dict) -> ReportItem:
         page=finding["page"],
         quote=finding["quote"],
         why_it_hurts=finding.get("reason") or "",
-        why_it_hurts_general=" ".join(str(rule.get("why_it_hurts_the_sub", "")).split()),
+        # rules.yaml "explanation" is a display-only override (why_it_hurts_the_sub is also sent to the AI).
+        why_it_hurts_general=" ".join(str(rule.get("explanation") or rule.get("why_it_hurts_the_sub", "")).split()),
         suggested_wording=" ".join(str(rule.get("fair_alternative", "")).split()),
         wording_basis=" ".join(str(rule["fair_alternative_basis"]).split())
         if rule.get("fair_alternative_basis") else None,
