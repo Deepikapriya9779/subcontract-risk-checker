@@ -55,9 +55,18 @@ Text that goes into st.markdown goes through md() (markdown escaping).
 
 from __future__ import annotations
 
+import base64
+import functools
 import html
 import json
+import logging
 import re
+from pathlib import Path
+
+log = logging.getLogger(__name__)
+
+# Hero band illustration (original artwork owned by the project author).
+HERO_BG_PATH = Path(__file__).resolve().parent.parent / "assets" / "hero_bg.jpg"
 
 # ------------------------------------------------------------------ colours (light; dark in the CSS)
 
@@ -297,7 +306,19 @@ _CSS = """
 
 /* Hero band */
 .st-key-hero {
-  background: linear-gradient(120deg, var(--rc-hero-a) 0%, var(--rc-hero-b) 100%);
+  /* The illustration (hero_bg_css) sits under a navy shade: darkest on the left,
+     where the heading and text are, lighter on the right so the crane and the
+     person show through. The top edge is darkened too, for the switches on the
+     right. Without the image the plain gradient below stays. */
+  --rc-hero-shade:
+    linear-gradient(180deg, rgba(17,26,58,.55) 0%, rgba(17,26,58,0) 42%),
+    linear-gradient(90deg, light-dark(rgba(17,26,58,.86), rgba(12,17,38,.90)) 0%,
+      light-dark(rgba(17,26,58,.78), rgba(12,17,38,.84)) 45%,
+      light-dark(rgba(17,26,58,.38), rgba(12,17,38,.50)) 100%);
+  background-color: var(--rc-hero-a);
+  background-image: linear-gradient(120deg, var(--rc-hero-a) 0%, var(--rc-hero-b) 100%);
+  background-repeat: no-repeat; background-size: cover; background-position: center, center, 75% 22%;
+  background-origin: border-box;  /* the shade covers the 1px border too */
   border-radius: 16px; padding: 22px 36px 32px; color: #fff;
   box-shadow: light-dark(0 12px 32px -12px rgba(29,43,83,.45), 0 12px 32px -12px rgba(0,0,0,.6));
   border: 1px solid light-dark(transparent, #26305A);
@@ -313,6 +334,7 @@ _CSS = """
 .rc-pill {
   display: inline-block; font-size: 12px; font-weight: 600; color: #fff;
   border: 1px solid rgba(255,255,255,.7); border-radius: 999px; padding: 4px 12px; white-space: nowrap;
+  background: rgba(17,26,58,.45);
 }
 .rc-hero-h {
   color: #fff; font-size: 36px; line-height: 1.15; font-weight: 600; letter-spacing: -.02em;
@@ -321,10 +343,12 @@ _CSS = """
 .rc-hero-sub { color: #D9DEF5; font-size: 16px; line-height: 1.55; max-width: 680px; margin: 0; }
 /* Theme and language switches on the hero */
 .st-key-hero [data-testid="stButtonGroup"] button {
-  background: rgba(255,255,255,.08) !important; border-color: rgba(255,255,255,.28) !important;
+  /* A dark, frosted fill so the labels stay readable over the bright part of the image. */
+  background: rgba(17,26,58,.62) !important; border-color: rgba(255,255,255,.32) !important;
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
   color: #E0E7FF !important; min-height: 30px; padding: 2px 12px;
 }
-.st-key-hero [data-testid="stButtonGroup"] button:hover { background: rgba(255,255,255,.18) !important; }
+.st-key-hero [data-testid="stButtonGroup"] button:hover { background: rgba(44,58,112,.82) !important; }
 .st-key-hero [data-testid="stButtonGroup"] button[data-selected="true"] {
   background: #FFFFFF !important; border-color: #FFFFFF !important; color: #1D2B53 !important;
 }
@@ -467,7 +491,13 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 /* Narrow screens */
 @media (max-width: 640px) {
   [data-testid="stMainBlockContainer"].block-container { padding-top: 4rem; }
-  .st-key-hero { padding: 18px 18px 24px; border-radius: 14px; }
+  .st-key-hero {
+    padding: 18px 18px 24px; border-radius: 14px;
+    /* Text runs the full width here, so the shade is even; the image crops to the person. */
+    --rc-hero-shade: linear-gradient(180deg, light-dark(rgba(17,26,58,.84), rgba(12,17,38,.88)) 0%,
+      light-dark(rgba(17,26,58,.80), rgba(12,17,38,.86)) 100%);
+    background-position: center, 72% 22%;
+  }
   .st-key-hero_top > :last-child { margin-left: 0; }
   .rc-hero-h { font-size: 28px; }
   .rc-hero-sub { font-size: 15px; }
@@ -496,10 +526,28 @@ REVEAL_TABLE_MS = 420
 COUNT_UP_MS = 600
 
 
+@functools.lru_cache(maxsize=1)
+def hero_bg_css() -> str:
+    """The hero illustration as a CSS rule, the JPEG embedded as a base64 data URI.
+
+    Embedded rather than served from Streamlit's static folder: no config switch,
+    no URL that depends on where the app is hosted (Community Cloud, a sub-path,
+    an iframe), no second request that can fail, and it works in tests. Read
+    once per process. If the file is missing the hero keeps its plain gradient.
+    """
+    try:
+        data = HERO_BG_PATH.read_bytes()
+    except OSError:
+        log.warning("Hero image %s not found; using the plain hero gradient.", HERO_BG_PATH.name)
+        return ""
+    uri = "data:image/jpeg;base64," + base64.b64encode(data).decode("ascii")
+    return f'.st-key-hero {{ background-image: var(--rc-hero-shade), url("{uri}"); }}'
+
+
 def base_css(copied: str = "Copied") -> str:
     """The one CSS block. `copied` (our own screen text) is the note shown after the copy button is used."""
     note = json.dumps(re.sub(r"[<>\\]", "", copied))
-    return f"<style>.stApp {{ --rc-copied-text: {note}; }}\n{_CSS}</style>"
+    return f"<style>.stApp {{ --rc-copied-text: {note}; }}\n{_CSS}\n{hero_bg_css()}</style>"
 
 
 def skeleton_html(cards: int = 3) -> str:

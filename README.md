@@ -157,6 +157,7 @@ the wording" notes and the PDF report stay in English.
 | `src/dashboard.py` | Counts by severity, source and page, the summary sentence and the filters (no Streamlit import) |
 | `src/charts.py` | The page strip and severity bar (Altair), both clickable |
 | `src/ui_style.py` | Colours, the one extra CSS block (light and dark, motion off for "reduce motion"), escaped HTML helpers, the theme switch script |
+| `assets/hero_bg.jpg` | Hero band illustration (original artwork); embedded into the CSS as a data URI by `src/ui_style.py` |
 | `src/i18n.py` | All screen text in English and Spanish |
 | `src/translate.py` | The one extra call that translates the AI's reasons into Spanish |
 | `src/pdf_export.py` | Writes the report as a PDF (reportlab) |
