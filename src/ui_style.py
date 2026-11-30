@@ -65,7 +65,8 @@ from pathlib import Path
 
 log = logging.getLogger(__name__)
 
-# Hero band illustration (original artwork owned by the project author).
+# Hero band illustration (original artwork owned by the project author), pre-cropped
+# to about 3:1 and kept under 80 KB because the CSS that embeds it is resent on every rerun.
 HERO_BG_PATH = Path(__file__).resolve().parent.parent / "assets" / "hero_bg.jpg"
 
 # ------------------------------------------------------------------ colours (light; dark in the CSS)
@@ -317,7 +318,7 @@ _CSS = """
       light-dark(rgba(17,26,58,.38), rgba(12,17,38,.50)) 100%);
   background-color: var(--rc-hero-a);
   background-image: linear-gradient(120deg, var(--rc-hero-a) 0%, var(--rc-hero-b) 100%);
-  background-repeat: no-repeat; background-size: cover; background-position: center, center, 75% 22%;
+  background-repeat: no-repeat; background-size: cover; background-position: center, center, 75% 12%;
   background-origin: border-box;  /* the shade covers the 1px border too */
   border-radius: 16px; padding: 22px 36px 32px; color: #fff;
   box-shadow: light-dark(0 12px 32px -12px rgba(29,43,83,.45), 0 12px 32px -12px rgba(0,0,0,.6));
@@ -496,7 +497,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
     /* Text runs the full width here, so the shade is even; the image crops to the person. */
     --rc-hero-shade: linear-gradient(180deg, light-dark(rgba(17,26,58,.84), rgba(12,17,38,.88)) 0%,
       light-dark(rgba(17,26,58,.80), rgba(12,17,38,.86)) 100%);
-    background-position: center, 72% 22%;
+    background-position: center, 78% 50%;
   }
   .st-key-hero_top > :last-child { margin-left: 0; }
   .rc-hero-h { font-size: 28px; }

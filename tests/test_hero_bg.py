@@ -44,3 +44,9 @@ def test_missing_image_keeps_the_plain_gradient(monkeypatch, tmp_path):
         assert "linear-gradient(120deg, var(--rc-hero-a) 0%, var(--rc-hero-b) 100%)" in css
     finally:
         hero_bg_css.cache_clear()
+
+
+def test_embedded_image_stays_small():
+    # The CSS block is resent on every rerun: keep the hero image pre-cropped and light.
+    assert HERO_BG_PATH.stat().st_size < 80_000
+    assert len(hero_bg_css()) < 110_000
